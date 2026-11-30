@@ -211,6 +211,19 @@ function doPost(e){
     if(!isAdmin(body.password)) return jsonOut({ok:false, error:'unauthorized'});
     return jsonOut({ok:true, remaining: MailApp.getRemainingDailyQuota()});
   }
+  if(body.action === 'quiz-board'){
+    return handleQuizBoard();
+  }
+  if(body.action === 'quiz-start'){
+    return handleQuizStart();
+  }
+  if(body.action === 'quiz-submit'){
+    return withLock(function(){ return handleQuizSubmit(body); });
+  }
+  if(body.action === 'quiz-admin'){
+    if(!isAdmin(body.password)) return jsonOut({ok:false, error:'unauthorized'});
+    return handleQuizAdmin(String(body.week || ''));
+  }
   if(body.action === 'notify-new-booking'){
     // Régi oldalverzió hívhatja még: az értesítéseket mostantól a mentéskor
     // maga a szkript küldi, ezért ez már semmit nem csinál.
@@ -715,6 +728,7 @@ var HU_MONTHS = ['január','február','március','április','május','június','
 var HU_DAYS = ['vasárnap','hétfő','kedd','szerda','csütörtök','péntek','szombat'];
 
 function sendDailyReminders(){
+  try{ quizWeeklyJob(); }catch(err){ /* a kvíz hibája ne állítsa meg az emlékeztetőket */ }
   const sheet = getSheet();
   const settingsRaw = getKvValue(sheet, 'kostolo-ertesites-beallitasok');
   const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
@@ -1185,3 +1199,529 @@ function handleUploadVideo(body){
     return jsonOut({ok:false, error:'upload-failed'});
   }
 }
+
+/* ======================================================================
+   NAPI BORKVÍZ (2026-12-01)
+   - Naponta 5 kérdés a kérdésbankból (QUIZ_BANK + az adminban felvitt saját
+     kérdések), mindenkinek ugyanaz; a válaszokat csak a szkript ismeri.
+   - Egy email-cím naponta egyszer játszhat; pont = helyes válasz × 10,
+     holtversenyben a rövidebb összidő nyer.
+   - A heti (hétfő–vasárnap) ranglistán csak a becenév látszik.
+   - Hétfő reggel (a napi időzítővel) a szkript kihirdeti a múlt heti nyertest,
+     emailt küld nektek és a nyertesnek, és törli a 12 hétnél régebbi sorokat.
+   - Eredmények: külön „Kviz” munkalapon (soronként egy játék).
+   - Beállítások (heti nyeremények, kizárt címek, nyertesek):
+     kostolo-kviz-beallitasok; saját kérdések: kostolo-kviz-sajat-kerdesek.
+   ====================================================================== */
+var QUIZ_SHEET = 'Kviz';
+var QUIZ_PER_DAY = 5;
+var QUIZ_START_DAY = '2026-12-01';
+var QUIZ_POINTS = 10;
+var QUIZ_MAX_SECONDS = 900;
+var QUIZ_KEEP_DAYS = 84;
+
+function quizSheet(){
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(QUIZ_SHEET);
+  if(!sh){
+    sh = ss.insertSheet(QUIZ_SHEET);
+    sh.getRange('A:B').setNumberFormat('@'); // a dátum szövegként maradjon
+    sh.appendRow(['day','week','email','nick','correct','points','secs','at']);
+  }
+  return sh;
+}
+function quizSecret(){
+  const props = PropertiesService.getScriptProperties();
+  let s = props.getProperty('QUIZ_SECRET');
+  if(!s){ s = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('QUIZ_SECRET', s); }
+  return s;
+}
+function quizSettings(sheet){
+  try{ const raw = getKvValue(sheet, 'kostolo-kviz-beallitasok'); return raw ? JSON.parse(raw) : {}; }catch(e){ return {}; }
+}
+function isoWeek(ds){
+  const d = new Date(ds + 'T12:00:00Z');
+  const dayNum = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dayNum + 3);
+  const y = d.getUTCFullYear();
+  const jan4 = new Date(Date.UTC(y, 0, 4));
+  const wk = 1 + Math.round(((d - jan4) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
+  return y + '-W' + (wk < 10 ? '0' : '') + wk;
+}
+function addDaysISO(ds, n){
+  const d = new Date(ds + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function weekRange(ds){
+  const d = new Date(ds + 'T12:00:00Z');
+  const mon = addDaysISO(ds, -((d.getUTCDay() + 6) % 7));
+  return [mon, addDaysISO(mon, 6)];
+}
+function seededRandom(seed){
+  let a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(n, seed){
+  const rnd = seededRandom(seed);
+  const arr = []; for(let i = 0; i < n; i++) arr.push(i);
+  for(let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+  return arr;
+}
+function quizBank(sheet){
+  let custom = [];
+  try{
+    const raw = getKvValue(sheet, 'kostolo-kviz-sajat-kerdesek');
+    custom = (raw ? JSON.parse(raw) : []).filter(function(q){ return q && q.q && q.a && q.a.length === 4 && q.a.every(function(x){ return String(x).trim(); }); })
+      .map(function(q){ return [String(q.q), String(q.a[0]), String(q.a[1]), String(q.a[2]), String(q.a[3])]; });
+  }catch(e){ custom = []; }
+  return QUIZ_BANK.concat(custom);
+}
+// Az adott nap kérdései: [{q, options[4], correct}] — mindenkinek ugyanaz
+function quizQuestionsFor(sheet, day){
+  const bank = quizBank(sheet);
+  const n = bank.length;
+  const dayIndex = Math.max(0, Math.round((new Date(day + 'T12:00:00Z') - new Date(QUIZ_START_DAY + 'T12:00:00Z')) / 86400000));
+  const perms = {};
+  const out = [];
+  for(let i = 0; i < QUIZ_PER_DAY; i++){
+    const k = dayIndex * QUIZ_PER_DAY + i;
+    const cycle = Math.floor(k / n);
+    if(!perms[cycle]) perms[cycle] = seededShuffle(n, 20261201 + cycle * 7919);
+    const item = bank[perms[cycle][k % n]];
+    const order = seededShuffle(4, dayIndex * 31 + i * 7 + 13);
+    out.push({ q: item[0], options: order.map(function(o){ return item[1 + o]; }), correct: order.indexOf(0) });
+  }
+  return out;
+}
+function quizSign(payload){
+  const sig = Utilities.computeHmacSha256Signature(payload, quizSecret());
+  return Utilities.base64EncodeWebSafe(sig).slice(0, 22);
+}
+function quizRows(){
+  const sh = quizSheet();
+  const data = sh.getDataRange().getValues();
+  const rows = [];
+  for(let i = 1; i < data.length; i++){
+    const r = data[i];
+    if(!r[0]) continue;
+    const day = r[0] instanceof Date ? Utilities.formatDate(r[0], 'Europe/Budapest', 'yyyy-MM-dd') : String(r[0]);
+    rows.push({ row: i + 1, day: day, week: String(r[1]), email: String(r[2]).toLowerCase(), nick: String(r[3]),
+                correct: Number(r[4]) || 0, points: Number(r[5]) || 0, secs: Number(r[6]) || 0, at: String(r[7] || '') });
+  }
+  return rows;
+}
+function quizBoardFor(rows, week, banned){
+  const by = {};
+  rows.forEach(function(r){
+    if(r.week !== week || banned.indexOf(r.email) !== -1) return;
+    const p = by[r.email] || (by[r.email] = { email: r.email, nick: r.nick, points: 0, secs: 0, days: 0 });
+    p.points += r.points; p.secs += r.secs; p.days += 1; p.nick = r.nick;
+  });
+  return Object.keys(by).map(function(k){ return by[k]; })
+    .sort(function(a, b){ return b.points - a.points || a.secs - b.secs; });
+}
+function quizPublicInfo(sheet, rows){
+  const settings = quizSettings(sheet);
+  const day = todayISO();
+  const week = isoWeek(day);
+  const banned = (settings.banned || []).map(function(e){ return String(e).toLowerCase(); });
+  const board = quizBoardFor(rows, week, banned);
+  const lastWeek = isoWeek(addDaysISO(weekRange(day)[0], -1));
+  const w = (settings.winners || {})[lastWeek];
+  return {
+    ok: true, enabled: settings.enabled !== false, day: day, week: week, weekRange: weekRange(day),
+    prize: (settings.prizes || {})[week] || '',
+    players: board.length,
+    board: board.slice(0, 10).map(function(p){ return { nick: p.nick, points: p.points, days: p.days }; }),
+    lastWinner: w ? { nick: w.nick, points: w.points, prize: w.prize || '' } : null
+  };
+}
+function handleQuizBoard(){
+  return jsonOut(quizPublicInfo(getSheet(), quizRows()));
+}
+function handleQuizStart(){
+  const sheet = getSheet();
+  const info = quizPublicInfo(sheet, quizRows());
+  if(!info.enabled) return jsonOut({ ok: false, error: 'disabled' });
+  const day = info.day;
+  const ts = Date.now();
+  info.token = day + '.' + ts + '.' + quizSign(day + '.' + ts);
+  info.questions = quizQuestionsFor(sheet, day).map(function(q){ return { q: q.q, options: q.options }; });
+  return jsonOut(info);
+}
+function handleQuizSubmit(body){
+  const parts = String(body.token || '').split('.');
+  if(parts.length !== 3 || quizSign(parts[0] + '.' + parts[1]) !== parts[2]) return jsonOut({ ok: false, error: 'bad-token' });
+  const day = parts[0];
+  if(day !== todayISO()) return jsonOut({ ok: false, error: 'expired' });
+  const secs = Math.min(QUIZ_MAX_SECONDS, Math.max(1, Math.round((Date.now() - Number(parts[1])) / 1000)));
+  const email = cleanStr(body.email, 160).toLowerCase();
+  const nick = cleanStr(body.nick, 20).replace(/[<>]/g, '');
+  if(!/^\S+@\S+\.\S+$/.test(email) || nick.length < 2) return jsonOut({ ok: false, error: 'invalid' });
+  const answers = Array.isArray(body.answers) ? body.answers.slice(0, QUIZ_PER_DAY).map(function(a){ return Math.floor(Number(a)); }) : [];
+  const sheet = getSheet();
+  const settings = quizSettings(sheet);
+  if(settings.enabled === false) return jsonOut({ ok: false, error: 'disabled' });
+  const rows = quizRows();
+  const week = isoWeek(day);
+  const mine = rows.find(function(r){ return r.day === day && r.email === email; });
+  const qs = quizQuestionsFor(sheet, day);
+  const solution = qs.map(function(q){ return q.correct; });
+  if(mine){
+    return jsonOut({ ok: false, error: 'already', result: { correct: mine.correct, points: mine.points, secs: mine.secs }, solution: solution });
+  }
+  const nickLower = nick.toLowerCase();
+  if(rows.some(function(r){ return r.week === week && r.email !== email && r.nick.toLowerCase() === nickLower; })){
+    return jsonOut({ ok: false, error: 'nick-taken' });
+  }
+  let correct = 0;
+  qs.forEach(function(q, i){ if(answers[i] === q.correct) correct++; });
+  const points = correct * QUIZ_POINTS;
+  quizSheet().appendRow([day, week, email, nick, correct, points, secs, new Date().toISOString()]);
+  if(body.newsletter){
+    try{
+      const raw = getKvValue(sheet, 'kostolo-hirlevel');
+      const subs = raw ? JSON.parse(raw) : [];
+      if(!subs.some(function(x){ return x.email === email; })){
+        subs.push({ id: newId('n_'), email: email, nev: nick, lang: 'hu', source: 'kviz', token: Utilities.getUuid().replace(/-/g, ''), created: new Date().toISOString() });
+        writeKv(sheet, 'kostolo-hirlevel', JSON.stringify(subs));
+      }
+    }catch(e){ /* a játék ettől még érvényes */ }
+  }
+  const all = rows.concat([{ day: day, week: week, email: email, nick: nick, correct: correct, points: points, secs: secs }]);
+  const banned = (settings.banned || []).map(function(e){ return String(e).toLowerCase(); });
+  const board = quizBoardFor(all, week, banned);
+  const rank = board.findIndex(function(p){ return p.email === email; }) + 1;
+  const me = board.find(function(p){ return p.email === email; });
+  const info = quizPublicInfo(sheet, all);
+  info.result = { correct: correct, points: points, secs: secs, rank: rank, weekPoints: me ? me.points : points };
+  info.solution = solution;
+  return jsonOut(info);
+}
+// Admin: egy hét teljes listája email-címekkel, és a hetek listája
+function handleQuizAdmin(week){
+  const sheet = getSheet();
+  const rows = quizRows();
+  const day = todayISO();
+  const settings = quizSettings(sheet);
+  const weeks = [];
+  rows.forEach(function(r){ if(weeks.indexOf(r.week) === -1) weeks.push(r.week); });
+  if(weeks.indexOf(isoWeek(day)) === -1) weeks.push(isoWeek(day));
+  weeks.sort().reverse();
+  const w = week && weeks.indexOf(week) !== -1 ? week : isoWeek(day);
+  const banned = (settings.banned || []).map(function(e){ return String(e).toLowerCase(); });
+  const board = quizBoardFor(rows, w, []).map(function(p){ p.banned = banned.indexOf(p.email) !== -1; return p; });
+  return jsonOut({ ok: true, week: w, weeks: weeks, board: board, today: day, todayQuestions: quizQuestionsFor(sheet, day), bankSize: quizBank(sheet).length });
+}
+// Hétfő reggel: a múlt heti nyertes kihirdetése + régi sorok törlése
+function quizWeeklyJob(){
+  const day = todayISO();
+  const dow = new Date(day + 'T12:00:00Z').getUTCDay();
+  if(dow !== 1) return;
+  const sheet = getSheet();
+  const settings = quizSettings(sheet);
+  const lastWeek = isoWeek(addDaysISO(day, -1));
+  settings.winners = settings.winners || {};
+  if(!settings.winners[lastWeek]){
+    const banned = (settings.banned || []).map(function(e){ return String(e).toLowerCase(); });
+    const board = quizBoardFor(quizRows(), lastWeek, banned);
+    if(board.length){
+      const win = board[0];
+      const prize = (settings.prizes || {})[lastWeek] || '';
+      settings.winners[lastWeek] = { nick: win.nick, email: win.email, points: win.points, days: win.days, prize: prize, at: new Date().toISOString() };
+      setKvValueRaw(sheet, 'kostolo-kviz-beallitasok', JSON.stringify(settings));
+      const notify = getAdminNotifySettings(sheet) || {};
+      const top = board.slice(0, 5).map(function(p, i){ return (i + 1) + '. ' + p.nick + ' – ' + p.points + ' pont (' + p.days + ' nap) – ' + p.email; }).join('\n');
+      try{
+        if(notify.email){
+          MailApp.sendEmail({ to: notify.email, subject: 'Borkvíz – a múlt heti nyertes: ' + win.nick, name: 'Vialtum Pince weboldal',
+            body: 'A ' + lastWeek + ' hét borkvízének eredménye:\n\n' + top + '\n\nNyeremény: ' + (prize || '(nem volt megadva)') +
+                  '\n\nA nyertes automatikus gratuláló emailt kapott; a nyeremény átadásáról vegyétek fel vele a kapcsolatot.' });
+        }
+        MailApp.sendEmail({ to: win.email, subject: 'Gratulálunk, te nyerted a Vialtum borkvízt! 🍷', name: 'Vialtum Pince', replyTo: notify.email || 'vialtumwines@gmail.com',
+          body: 'Kedves ' + win.nick + '!\n\nGratulálunk! A múlt heti napi borkvízben ' + win.points + ' ponttal te lettél az első.\n' +
+                (prize ? 'A nyereményed: ' + prize + '\n' : '') +
+                '\nHamarosan felvesszük veled a kapcsolatot a nyeremény átadásáról. Ha addig kérdésed van, válaszolj erre a levélre.\n\nEgészségedre!\nVialtum Pince\n' + SITE_URL });
+      }catch(e){ /* az eredmény ettől még mentve */ }
+    }
+  }
+  // 12 hétnél régebbi játékok törlése (alulról felfelé, hogy a sorszámok ne csússzanak)
+  const limit = addDaysISO(day, -QUIZ_KEEP_DAYS);
+  const sh = quizSheet();
+  quizRows().filter(function(r){ return r.day < limit; }).map(function(r){ return r.row; })
+    .sort(function(a, b){ return b - a; }).forEach(function(row){ sh.deleteRow(row); });
+}
+
+/* --- Kérdésbank: [kérdés, HELYES válasz, rossz, rossz, rossz] — a sorrendet a szkript keveri, a válaszokat is --- */
+var QUIZ_BANK = [
+// --- Magyar borvidékek ---
+['Hány borvidéke van Magyarországnak?', '22', '12', '18', '30'],
+['Melyik a legnagyobb területű magyar borvidék?', 'Kunsági', 'Tokaji', 'Egri', 'Villányi'],
+['Melyik borvidékhez kötődik a világhírű aszú?', 'Tokaji', 'Somlói', 'Egri', 'Mátrai'],
+['Melyik szőlőfajta a tokaji aszú legfontosabb alapja?', 'Furmint', 'Olaszrizling', 'Kadarka', 'Kékfrankos'],
+['Melyik évben került fel a tokaji borvidék az UNESCO világörökségi listájára?', '2002', '1987', '1995', '2011'],
+['Melyik híres mondás szól a tokaji borról?', '„A királyok bora, a borok királya”', '„A bor az élet vize”', '„In vino veritas”', '„A bor öröme a szív öröme”'],
+['Melyik francia uralkodónak tulajdonítják a „Vinum regum, rex vinorum” mondást a tokajiról?', 'XIV. Lajos', 'Napóleon', 'IV. Henrik', 'XVI. Lajos'],
+['Melyik nemzeti versünkben szerepel a „Tokaj szőlővesszein nektárt csepegtettél” sor?', 'Himnusz', 'Szózat', 'Nemzeti dal', 'Talpra magyar'],
+['Melyik borvidék leghíresebb vörös házasítása a Bikavér?', 'Egri', 'Soproni', 'Pannonhalmi', 'Neszmélyi'],
+['Az egri Bikavér mellett melyik borvidék is készíthet hivatalosan Bikavért?', 'Szekszárdi', 'Villányi', 'Tokaji', 'Badacsonyi'],
+['Mi az Egri csillag?', 'Egri fehér házasítás', 'Egri vörös fajta', 'Egri pezsgőmárka', 'Egri pálinka'],
+['Melyik borvidékről származik a „Villányi Franc”?', 'Villányi', 'Szekszárdi', 'Egri', 'Mátrai'],
+['Milyen szőlőfajtából készül a Villányi Franc?', 'Cabernet franc', 'Kékfrankos', 'Merlot', 'Pinot noir'],
+['Melyik a legkisebb magyar borvidékek egyike, a „nászéjszakák bora” hazája?', 'Somlói', 'Kunsági', 'Egri', 'Tokaji'],
+['Melyik szőlőfajta a somlói borvidék jellegzetessége?', 'Juhfark', 'Kadarka', 'Kéknyelű', 'Cirfandli'],
+['Melyik fajta a badacsonyi borvidék különlegessége?', 'Kéknyelű', 'Juhfark', 'Ezerjó', 'Cirfandli'],
+['Melyik vörös fajta kötődik leginkább Szekszárdhoz?', 'Kadarka', 'Zweigelt', 'Syrah', 'Pinot noir'],
+['Melyik fehér fajtáról híres a móri borvidék?', 'Ezerjó', 'Juhfark', 'Furmint', 'Kéknyelű'],
+['Melyik fajta a pécsi borvidék ritkasága?', 'Cirfandli', 'Kéknyelű', 'Juhfark', 'Zéta'],
+['Melyik hazai borvidéken van a híres Debrői hárslevelű?', 'Mátrai', 'Egri', 'Tokaji', 'Somlói'],
+['Melyik vörös fajta a soproni borvidék zászlóshajója?', 'Kékfrankos', 'Kadarka', 'Merlot', 'Portugieser'],
+['Melyik borvidéken működik bencés apátsági pincészet?', 'Pannonhalmi', 'Villányi', 'Kunsági', 'Szekszárdi'],
+['Melyik pincefaluja a legnagyobb Magyarországon, több mint ezer présházzal?', 'Hajós', 'Villánykövesd', 'Palkonya', 'Noszvaj'],
+['Melyik borvidék a pezsgőalapborairól is ismert, Budapesthez közel?', 'Etyek-Budai', 'Tokaji', 'Somlói', 'Villányi'],
+['Melyik a Balaton északi partjának egyik fő fehérszőlője?', 'Olaszrizling', 'Kadarka', 'Kékoportó', 'Merlot'],
+['Melyik balatoni település borászai alkották meg a „Csopaki Kódex”-et?', 'Csopak', 'Tihany', 'Badacsony', 'Szigliget'],
+['Melyik vármegyében található a Vialtum Pince otthona, Dunaföldvár?', 'Tolna', 'Fejér', 'Baranya', 'Pest'],
+['Melyik folyó partján fekszik Dunaföldvár?', 'Duna', 'Tisza', 'Dráva', 'Rába'],
+['Melyik vulkanikus tanúhegyről kapta nevét a kéknyelűről híres balatoni borvidék?', 'Badacsony', 'Gellért-hegy', 'Mecsek', 'Bükk'],
+['Mi a Tokaj-hegyaljai „dűlő”?', 'Egy jól körülhatárolt szőlőterület', 'Egy hordótípus', 'Egy borkészítési eljárás', 'Egy pincefajta'],
+['Melyik tokaji fajta szinonimája a „Muscat Lunel”?', 'Sárgamuskotály', 'Hárslevelű', 'Kövérszőlő', 'Zéta'],
+['Melyik NEM tokaji engedélyezett szőlőfajta?', 'Kadarka', 'Furmint', 'Hárslevelű', 'Zéta'],
+['Hány literes a hagyományos tokaji gönci hordó?', '136', '225', '500', '50'],
+['Mi a Tokaji Eszencia?', 'Az aszúszemekből magától lecsorgó, nagyon édes nedű', 'Egy száraz furmint', 'Egy tokaji pálinka', 'Egy tokaji pezsgő'],
+['Legalább hány gramm cukor van literenként a Tokaji Eszenciában?', '450', '120', '60', '250'],
+['Mit jelent a „puttony” a tokaji aszúnál?', 'Az aszúszemek hagyományos mértékegysége', 'A hordó neve', 'A pince mélysége', 'Az érlelés éveinek száma'],
+['Ma legalább hány puttonyos lehet a tokaji aszú?', '5', '3', '2', '7'],
+['Mi a szamorodni?', 'Egész fürtökből, aszúszemekkel együtt készült tokaji bor', 'Egy vörösbor-fajta', 'Egy szekszárdi házasítás', 'Egy pezsgőfajta'],
+['Mit jelent a lengyel eredetű „szamorodni” szó?', '„Ahogy termett”', '„Édes nedű”', '„Királyi bor”', '„Késői szüret”'],
+['Melyik Mátra alatti település híres a hárslevelűről?', 'Debrő', 'Tokaj', 'Villány', 'Mór'],
+// --- Szőlőfajták ---
+['Németországban a Blaufränkisch mellett milyen néven ismert a kékfrankos?', 'Lemberger', 'Spätburgunder', 'Trollinger', 'Dornfelder'],
+['Mi a pinot gris magyar neve?', 'Szürkebarát', 'Tramini', 'Ezerjó', 'Leányka'],
+['Mi a Welschriesling magyar neve?', 'Olaszrizling', 'Rajnai rizling', 'Királyleányka', 'Zöldveltelini'],
+['Melyik a legtöbbet telepített vörösszőlő-fajta Magyarországon?', 'Kékfrankos', 'Cabernet sauvignon', 'Merlot', 'Kadarka'],
+['Melyik két fajta keresztezése a Cserszegi fűszeres?', 'Irsai Olivér × Tramini', 'Furmint × Hárslevelű', 'Kadarka × Kékfrankos', 'Olaszrizling × Chardonnay'],
+['Mire jellemző az Irsai Olivér?', 'Korán érő, illatos, muskotályos fehér', 'Testes, tanninos vörös', 'Késői, botritiszes fajta', 'Csak pezsgőhöz használják'],
+['Melyik fajta virága „nővirágú”, ezért beporzó fajta kell mellé?', 'Kéknyelű', 'Furmint', 'Olaszrizling', 'Chardonnay'],
+['Melyik szülőfajtákból született a cabernet sauvignon?', 'Cabernet franc × Sauvignon blanc', 'Merlot × Malbec', 'Pinot noir × Gouais', 'Syrah × Grenache'],
+['Mi a syrah másik, Ausztráliában használt neve?', 'Shiraz', 'Grenache', 'Mourvèdre', 'Carignan'],
+['Melyik olasz fajtával azonos a kaliforniai zinfandel?', 'Primitivo', 'Sangiovese', 'Nebbiolo', 'Barbera'],
+['Melyik ország jelképévé vált a malbec?', 'Argentína', 'Chile', 'Spanyolország', 'Új-Zéland'],
+['Melyik fajta lett Chile különlegessége, miután Bordeaux-ban szinte eltűnt?', 'Carménère', 'Malbec', 'Petit verdot', 'Tannat'],
+['Melyik fajta Dél-Afrika saját keresztezése?', 'Pinotage', 'Chenin blanc', 'Shiraz', 'Colombard'],
+['A pinotage melyik két fajta keresztezése?', 'Pinot noir × Cinsault', 'Pinot gris × Syrah', 'Pinot blanc × Merlot', 'Pinot noir × Gamay'],
+['Melyik fajtából készül a Barolo?', 'Nebbiolo', 'Sangiovese', 'Barbera', 'Dolcetto'],
+['Melyik fajta a Chianti alapja?', 'Sangiovese', 'Nebbiolo', 'Corvina', 'Aglianico'],
+['Melyik a Rioja legfontosabb vörösszőlője?', 'Tempranillo', 'Garnacha', 'Monastrell', 'Mencía'],
+['Mi a grenache spanyol neve?', 'Garnacha', 'Tempranillo', 'Monastrell', 'Graciano'],
+['Melyik fajta Ausztria nemzeti fehérszőlője?', 'Zöldveltelini', 'Furmint', 'Chardonnay', 'Riesling'],
+['Melyik fajtáról híres a Mosel-völgy?', 'Rizling', 'Chardonnay', 'Pinot noir', 'Gewürztraminer'],
+['Melyik fajtából készül a Sancerre fehérbor?', 'Sauvignon blanc', 'Chardonnay', 'Chenin blanc', 'Muscadet'],
+['Melyik új-zélandi régió híres a sauvignon blanc-ról?', 'Marlborough', 'Napa', 'Barossa', 'Mendoza'],
+['Melyik fajtából készül a Chablis?', 'Chardonnay', 'Sauvignon blanc', 'Aligoté', 'Pinot blanc'],
+['Melyik a burgundi vörösborok fajtája?', 'Pinot noir', 'Gamay', 'Merlot', 'Syrah'],
+['Melyik fajtából készül a Beaujolais?', 'Gamay', 'Pinot noir', 'Merlot', 'Cinsault'],
+['Melyik a Pomerol és Saint-Émilion uralkodó fajtája?', 'Merlot', 'Cabernet sauvignon', 'Malbec', 'Syrah'],
+['Mi a tramini illatos változatának neve?', 'Gewürztraminer', 'Riesling', 'Muscadelle', 'Viognier'],
+['Milyen illatáról híres a Gewürztraminer?', 'Rózsa és licsi', 'Fekete bors és bőr', 'Zöldpaprika', 'Füst és kátrány'],
+['Milyen jellegzetes illata van gyakran a cabernet sauvignonnak?', 'Feketeribizli', 'Banán', 'Licsi', 'Mézes dinnye'],
+['Mi a Zéta régi neve?', 'Oremus', 'Bouvier', 'Kabar', 'Zenit'],
+['Melyik két fajta keresztezése a Zéta?', 'Bouvier × Furmint', 'Furmint × Hárslevelű', 'Tramini × Hárslevelű', 'Olaszrizling × Furmint'],
+['Melyik fajta a pezsgők egyik fő szőlője a chardonnay és a pinot noir mellett?', 'Pinot meunier', 'Riesling', 'Merlot', 'Syrah'],
+['Melyik fajtából készül a Prosecco?', 'Glera', 'Chardonnay', 'Trebbiano', 'Moscato'],
+['Melyik a Sauternes fő szőlőfajtája?', 'Sémillon', 'Chardonnay', 'Riesling', 'Viognier'],
+['Melyik fajta a sherry legfontosabb szőlője?', 'Palomino', 'Tempranillo', 'Albariño', 'Verdejo'],
+['Melyik fajtából készül a legtöbb Amarone?', 'Corvina', 'Sangiovese', 'Nebbiolo', 'Primitivo'],
+['Mi a portugieser magyar neve?', 'Kékoportó', 'Kékfrankos', 'Kadarka', 'Zweigelt'],
+['Melyik fajta Albariño néven Spanyolországban, Alvarinho néven Portugáliában ismert?', 'Ugyanaz a fajta', 'Két külön fajta', 'Egy vörösszőlő', 'Egy almafajta'],
+['Melyik fehérszőlő a Loire-völgy Vouvray borainak alapja?', 'Chenin blanc', 'Sauvignon blanc', 'Chardonnay', 'Melon de Bourgogne'],
+['Melyik fajta Argentínában a jellegzetes illatos fehér?', 'Torrontés', 'Verdejo', 'Grüner Veltliner', 'Furmint'],
+// --- Borkészítés ---
+['Mi alakítja a cukrot alkohollá az erjedés során?', 'Az élesztő', 'A tannin', 'A kén', 'A tölgyfa'],
+['Mi keletkezik az alkohol mellett az erjedéskor?', 'Szén-dioxid', 'Oxigén', 'Nitrogén', 'Kén'],
+['Hogyan hívják a borkészítésben leggyakrabban használt élesztőfajt?', 'Saccharomyces cerevisiae', 'Botrytis cinerea', 'Penicillium roqueforti', 'Lactobacillus'],
+['Mi a „nemes rothadás” tudományos neve?', 'Botrytis cinerea', 'Saccharomyces cerevisiae', 'Oidium', 'Peronoszpóra'],
+['Mitől lesz piros a vörösbor?', 'A szőlő héjából kioldott színanyagoktól', 'A szőlő levétől', 'A hordótól', 'Hozzáadott festéktől'],
+['Hogyan készül a vörösbor a fehérrel szemben?', 'Héjon erjesztik', 'Hamarabb szüretelik', 'Csak tölgyfahordóban készül', 'Cukrot adnak hozzá'],
+['Hogyan készül jellemzően a rozé?', 'Kékszőlőből, rövid héjon áztatással', 'Fehér- és vörösbor keverésével', 'Fehérszőlőből festékkel', 'Ribizlilé hozzáadásával'],
+['Melyik bornál szabad hagyományosan fehér- és vörösbort összekeverni rozé készítéséhez?', 'Rozé pezsgő (Champagne)', 'Provence-i rozé', 'Tavel', 'Egyiknél sem'],
+['Mi a „narancsbor”?', 'Héjon erjesztett fehérbor', 'Narancsból készült bor', 'Narancslével kevert bor', 'Késői szüretelésű vörös'],
+['Mi az almasavbontás (malolaktikus erjedés)?', 'Az almasav lágyabb tejsavvá alakulása', 'A cukor alkohollá alakulása', 'A bor szűrése', 'A hordó kiégetése'],
+['Mi a „cefre”?', 'A zúzott szőlő héjjal, levével, maggal', 'A kész bor', 'A szűrés utáni üledék', 'A hordó belseje'],
+['Mi a törköly?', 'A préselés után visszamaradó héj és mag', 'A bor alján lévő seprő', 'A hordó dongája', 'A szőlő levele'],
+['Mi a „must”?', 'A kipréselt, még nem erjedt szőlőlé', 'A kész vörösbor', 'A pezsgő buborékja', 'A szőlő szára'],
+['Mit mér a magyar mustfok?', 'A must cukortartalmát', 'A bor alkoholfokát', 'A pince hőmérsékletét', 'A savtartalmat'],
+['Mi az a seprő?', 'Az erjedés után leülepedő elhalt élesztő', 'A szőlő szára', 'A dugó darabja', 'A hordó kérge'],
+['Mit jelent a „sur lie” vagy seprőn érlelés?', 'A bort az élesztő üledékén érlelik', 'A bort szabad ég alatt érlelik', 'A bort agyagedényben erjesztik', 'A bort fagyasztják'],
+['Hány literes a klasszikus bordeaux-i barrique hordó?', '225', '136', '500', '1000'],
+['Milyen fából készül a legtöbb borászati hordó?', 'Tölgy', 'Bükk', 'Akác', 'Fenyő'],
+['Mit ad a tölgyfahordó a bornak?', 'Vaníliás, fűszeres jegyeket és tannint', 'Buborékot', 'Cukrot', 'Savat'],
+['Mi a borkő?', 'A borkősav kristályosodott sója', 'Egy ásvány a szőlő talajából', 'Egy pincei kőzet', 'A dugó lerakódása'],
+['Melyik a szőlő és a bor legfontosabb sava?', 'Borkősav', 'Citromsav', 'Ecetsav', 'Szénsav'],
+['Miből származik a bor tanninja?', 'A szőlő héjából, magjából és a hordóból', 'Az élesztőből', 'A cukorból', 'A víz ásványaiból'],
+['Mi a jégbor?', 'Fagyott szőlőből préselt édes bor', 'Jégkockával tálalt bor', 'Hűtőben erjesztett bor', 'Szódával kevert bor'],
+['Hány fokos fagyban kell legalább szüretelni a jégborhoz Magyarországon?', '–7 °C', '0 °C', '–2 °C', '–15 °C'],
+['Mit jelent a „késői szüretelésű” bor?', 'A szokásosnál később, túlérett szőlőből készül', 'Éjszaka szüretelték', 'Egy évvel később palackozták', 'Télen erjesztették'],
+['Mi az „appassimento”, amivel az Amarone készül?', 'Szőlőszemek aszalása préselés előtt', 'Hordóban füstölés', 'Tengervízben érlelés', 'Fagyasztás'],
+['Mi a dekantálás?', 'A bor áttöltése egy másik edénybe levegőztetés vagy üledék miatt', 'A bor melegítése', 'A dugó cseréje', 'A palack rázása'],
+['Mi a „dugóízű” bor hibájának fő okozója?', 'TCA (triklóranizol)', 'A túl sok cukor', 'A túl hideg tárolás', 'A szénsav'],
+['Mire szolgál a kén a borászatban?', 'Tartósít és véd az oxidációtól', 'Édesít', 'Színez', 'Buborékot ad'],
+['Mit jelent az évjárat a címkén?', 'A szőlő szüretének évét', 'A palackozás évét', 'A pincészet alapítási évét', 'A forgalomba hozatal évét'],
+['Hogyan hívják a szőlő gyűjtését?', 'Szüret', 'Metszés', 'Kapálás', 'Kötözés'],
+['Mi a metszés célja a szőlőben?', 'A tőke alakítása és a termés szabályozása', 'A szüret', 'A bor szűrése', 'A hordó tisztítása'],
+['Melyik kártevő pusztította el a 19. században Európa szőlőinek nagy részét?', 'Filoxéra', 'Szöcske', 'Molylepke', 'Csiga'],
+['Hogyan menekült meg az európai szőlő a filoxérától?', 'Amerikai alanyra oltással', 'Vegyszeres permetezéssel', 'Homokba ültetéssel', 'Fagyasztással'],
+['Miért élte túl a filoxérát sok homoki szőlő?', 'A homokban a kártevő nem tud terjedni', 'Mert sósak a homokos talajok', 'Mert ott nem volt szőlő', 'Mert korábban szüretelnek'],
+['Melyik a borszőlő faja?', 'Vitis vinifera', 'Vitis labrusca', 'Vitis riparia', 'Vitis amurensis'],
+['Kb. hány kilogramm szőlő kell egy palack (0,75 l) borhoz?', 'Kb. 1–1,2 kg', 'Kb. 0,2 kg', 'Kb. 5 kg', 'Kb. 10 kg'],
+['Mit jelent a „bio” vagy „organikus” bor?', 'Szintetikus vegyszerek nélkül termelt szőlőből készül', 'Alkoholmentes bor', 'Cukor nélküli bor', 'Csak kézzel szüretelt bor'],
+['Mi a biodinamikus szőlőművelés egyik alapja?', 'A Hold és a természet ritmusához igazodó munka', 'Mesterséges öntözés', 'Üvegházas termesztés', 'Géppel szüretelés'],
+['Mi a „házasítás” a borászatban?', 'Több fajta vagy tétel összekeverése', 'Két pincészet egyesülése', 'A bor lefejtése', 'A szőlő oltása'],
+['Mi a „cuvée”?', 'Házasított bor vagy pezsgőalap', 'Egy hordótípus', 'Egy pohárfajta', 'Egy szőlőkártevő'],
+['Mit jelent a „száraz” bor?', 'Kevés maradékcukrot tartalmaz', 'Alacsony az alkoholtartalma', 'Nincs benne sav', 'Porított bor'],
+['Hány gramm maradékcukor alatt számít száraznak egy csendes bor (általában)?', '4 g/l', '20 g/l', '45 g/l', '100 g/l'],
+['Milyen alkoholtartalmú általában egy csendes bor?', '11–15%', '2–4%', '20–25%', '35–40%'],
+// --- Pezsgő ---
+['Mi a „tradicionális” (champagne-i) pezsgőkészítés lényege?', 'A második erjedés a palackban történik', 'Szénsavat adnak a borhoz', 'Tartályban erjesztik', 'Fagyasztják'],
+['Hogyan készül a Prosecco legtöbbször?', 'Tartályos (Charmat) eljárással', 'Palackos erjesztéssel', 'Szódásszifonnal', 'Hordóban'],
+['Melyik országból származik a Cava?', 'Spanyolország', 'Olaszország', 'Franciaország', 'Portugália'],
+['Mi a Crémant?', 'Champagne-on kívüli francia, palackban erjesztett pezsgő', 'Egy olasz habzóbor', 'Egy édes desszertbor', 'Egy pezsgőspohár'],
+['Melyik szerzetes nevéhez kötik legendásan a pezsgő „feltalálását”?', 'Dom Pérignon', 'Szent Benedek', 'Gregor Mendel', 'Szent Márton'],
+['Mit jelent a „brut” felirat a pezsgőn?', 'Száraz', 'Édes', 'Rozé', 'Évjáratos'],
+['Melyik a legszárazabb pezsgőkategória?', 'Brut nature', 'Brut', 'Extra dry', 'Demi-sec'],
+['Melyik az édesebb: az „extra dry” vagy a „brut”?', 'Extra dry', 'Brut', 'Egyformák', 'Attól függ, milyen fajta'],
+['Mit jelent a „demi-sec” pezsgő?', 'Félédes', 'Teljesen száraz', 'Rozé', 'Szénsavmentes'],
+['Mi a remuage (rázatás)?', 'A palack forgatása, hogy a seprő a nyakba gyűljön', 'A pezsgő pohárba töltése', 'A szüret', 'A dugó beütése'],
+['Mi a degorzsálás?', 'A seprő eltávolítása a palack nyakából', 'A pezsgő hűtése', 'A címkézés', 'A második erjesztés'],
+['Mi az expedíciós likőr (dosage)?', 'Degorzsálás után a pezsgőhöz adott bor-cukor keverék', 'Egy koktél', 'Egy pezsgőmárka', 'A pezsgő alapbora'],
+['Mekkora nyomás uralkodik egy palack pezsgőben?', 'Kb. 5–6 bar', 'Kb. 0,5 bar', 'Kb. 20 bar', 'Kb. 50 bar'],
+['Mit jelent a „blanc de blancs” pezsgő?', 'Csak fehérszőlőből készült', 'Csak kékszőlőből készült', 'Rozé', 'Édes'],
+['Mit jelent a „blanc de noirs” pezsgő?', 'Fehér pezsgő kékszőlőből', 'Fekete színű pezsgő', 'Vörös habzóbor', 'Fehérszőlős pezsgő'],
+['Mi a „sabrage”?', 'A pezsgő felnyitása szablyával', 'A pezsgő hűtése jégben', 'Egy pezsgős koktél', 'A pezsgő palackozása'],
+['Hány literes a magnum palack?', '1,5', '0,75', '3', '6'],
+['Hány literes a Jeroboam pezsgős palack?', '3', '1,5', '6', '9'],
+['Melyik híres magyar pezsgőgyártó alapított pezsgőpincét Budafokon a 19. században?', 'Törley József', 'Zwack József', 'Gerbeaud Emil', 'Dreher Antal'],
+['Milyen hőmérsékleten érdemes a pezsgőt felszolgálni?', '6–8 °C', '14–16 °C', '18–20 °C', '0 °C alatt'],
+['Hogyan érdemes pezsgőt nyitni, hogy ne durranjon?', 'A dugót fogva a palackot lassan elforgatni', 'A dugót hirtelen kirántani', 'A palackot előtte felrázni', 'A dugót késsel kifeszíteni'],
+['Milyen pohár őrzi meg leginkább a pezsgő buborékait?', 'Karcsú, magas pohár (flûte vagy tulipán)', 'Széles, lapos kehely', 'Bögre', 'Whiskys pohár'],
+// --- Nemzetközi borvidékek és borok ---
+['Melyik országban van a Douro-völgy, a portói hazája?', 'Portugália', 'Spanyolország', 'Olaszország', 'Görögország'],
+['Mi a portói bor?', 'Szeszezett (pálinkával dúsított) bor', 'Pezsgő', 'Rozé', 'Gyöngyözőbor'],
+['Melyik spanyol városról kapta nevét a sherry?', 'Jerez', 'Sevilla', 'Malaga', 'Valencia'],
+['Melyik szigetről származik a Madeira bor?', 'Madeira (Portugália)', 'Szicília', 'Ciprus', 'Mallorca'],
+['Melyik olasz szigethez kötődik a Marsala?', 'Szicília', 'Szardínia', 'Korzika', 'Capri'],
+['Melyik bordeaux-i bor híres botritiszes édes fehérboráról?', 'Sauternes', 'Médoc', 'Pomerol', 'Graves vörös'],
+['Mi a fekete kakas jelentése a Chianti Classico palackján?', 'A Chianti Classico eredetvédelmi jelképe', 'A borász családi címere', 'A szüret napja', 'Egy díj'],
+['Melyik a hosszabb érlelésű kategória Riojában?', 'Gran Reserva', 'Crianza', 'Joven', 'Reserva'],
+['Melyik évben készült a híres bordeaux-i borok osztályozása?', '1855', '1789', '1900', '1955'],
+['Melyik kaliforniai völgy a legismertebb borvidék?', 'Napa Valley', 'Death Valley', 'Silicon Valley', 'Yosemite Valley'],
+['Melyik ausztrál borvidék híres a shirazról?', 'Barossa Valley', 'Marlborough', 'Mendoza', 'Stellenbosch'],
+['Melyik dél-afrikai borvidék a legismertebb?', 'Stellenbosch', 'Rioja', 'Wachau', 'Toscana'],
+['Melyik osztrák borvidék híres a zöldveltelini és rizling boráról a Duna mentén?', 'Wachau', 'Burgenland', 'Steiermark', 'Tirol'],
+['Mi volt az 1976-os „párizsi ítélet”?', 'Vakkóstoló, ahol kaliforniai borok legyőzték a franciákat', 'Egy borhamisítási per', 'A bordeaux-i osztályozás', 'A pezsgő elnevezésének jogi védelme'],
+['Melyik bordeaux-i pincészet világhírű merlot-ja?', 'Château Pétrus', 'Château Margaux cabernet-je', 'Moët & Chandon', 'Sassicaia'],
+['Melyik olasz bort nevezik „szupertoszkán”-nak?', 'Nemzetközi fajtákkal készült toszkán vörösbort', 'Egy pezsgőt', 'Egy édes desszertbort', 'Egy fehér házasítást'],
+['Melyik ország termeli évente a legtöbb bort a világon (általában)?', 'Olaszország', 'Kína', 'Németország', 'Argentína'],
+['Melyik ország a legnagyobb szőlőterületű a világon?', 'Spanyolország', 'Franciaország', 'Chile', 'Ausztrália'],
+['Melyik ország területén van a legrégebbi ismert borkészítés nyoma (kb. 8000 éve)?', 'Grúzia', 'Franciaország', 'Olaszország', 'Magyarország'],
+['Mi a grúz „qvevri”?', 'Földbe ásott agyagedény bor erjesztésére', 'Egy grúz szőlőfajta', 'Egy borospohár', 'Egy ünnepi tánc'],
+['Melyik ország bora a Retsina, ami fenyőgyantás ízű?', 'Görögország', 'Ciprus', 'Törökország', 'Bulgária'],
+['Melyik ország a Vinho Verde hazája?', 'Portugália', 'Brazília', 'Spanyolország', 'Mexikó'],
+['Mikor kerül piacra a Beaujolais Nouveau?', 'November harmadik csütörtökén', 'Január elsején', 'Húsvétkor', 'Szent Iván éjjelén'],
+['Melyik pezsgőt csak egy francia régióban, szigorú szabályok szerint szabad készíteni?', 'Champagne', 'Prosecco', 'Cava', 'Sekt'],
+['Melyik ország habzóbora a Sekt?', 'Németország és Ausztria', 'Olaszország', 'Spanyolország', 'Franciaország'],
+['Melyik ország a Tokaji mellett az egyik legrégebbi édes bor, a Constantia hazája?', 'Dél-Afrika', 'Ausztrália', 'Chile', 'Portugália'],
+// --- Kóstolás, felszolgálás ---
+['Milyen hőmérsékleten ideális egy testes vörösbort felszolgálni?', '16–18 °C', '6–8 °C', '22–24 °C', '2–4 °C'],
+['Milyen hőmérsékleten jó egy könnyű, friss fehérbor?', '8–10 °C', '18–20 °C', '0–2 °C', '24 °C'],
+['Miért a talpánál fogjuk a borospoharat?', 'Hogy kezünk ne melegítse a bort', 'Mert így elegánsabb, más oka nincs', 'Hogy ne törjön el', 'Hogy jobban látszódjon a címke'],
+['Mi a „lecsengés” a kóstolásban?', 'Az íz megmaradása a nyelés után', 'A pohár koccintásának hangja', 'A bor színe', 'Az első korty'],
+['Mi a bor „orra”?', 'Az illata', 'A savtartalma', 'A színe', 'A dugója'],
+['Mit nevezünk a pohár falán lefutó bor „lábának” vagy „könnyének”?', 'Az alkohol és glicerin okozta csíkokat', 'A bor hibáját', 'A dugó darabjait', 'A borkövet'],
+['Miért forgatjuk meg a bort a pohárban?', 'Hogy levegőzzön és jobban kiáradjon az illata', 'Hogy kihűljön', 'Hogy szénsavas legyen', 'Hogy ne üljön le a cukor'],
+['Mit jelent, ha egy bor „testes”?', 'Telt, gazdag, súlyos érzetű a szájban', 'Sok benne a szénsav', 'Nagyon savas', 'Alacsony az alkoholtartalma'],
+['Mit érzünk a tanninból a szájban?', 'Összehúzó, fanyar érzést', 'Édességet', 'Bizsergést', 'Sósságot'],
+['Ki a sommelier?', 'Borszakértő, aki borokat ajánl és szolgál fel', 'A pince tulajdonosa', 'A szőlő szüretelője', 'A hordókészítő mester'],
+['Mi a „Master of Wine” (MW)?', 'A borszakma egyik legrangosabb képesítése', 'Egy borverseny díja', 'Egy pezsgőmárka', 'Egy hordótípus'],
+['Hogyan tároljuk a dugós borospalackot hosszú távon?', 'Fektetve, hűvös, sötét helyen', 'Állítva, napfényen', 'Fagyasztóban', 'A konyhában a tűzhely mellett'],
+['Miért fektetve tároljuk a parafadugós bort?', 'Hogy a dugó ne száradjon ki', 'Hogy kevesebb helyet foglaljon', 'Hogy könnyebb legyen kinyitni', 'Hogy ne ülepedjen a seprő'],
+['Mi a vakkóstolás?', 'Kóstolás úgy, hogy nem tudjuk, melyik bort isszuk', 'Kóstolás sötétben', 'Kóstolás bekötött szemmel, csak vízzel', 'Kóstolás étel nélkül'],
+['Mit jelent, ha egy bor „ásványos”?', 'Kőre, sósságra, talajra emlékeztető jegyek érezhetők benne', 'Ásványvízzel keverték', 'Fémes íze van a hibától', 'Kőpalackban érlelték'],
+['Milyen sorrendben érdemes borokat kóstolni egy este?', 'Könnyűtől a testesig, szárazból az édes felé', 'Édestől a szárazig', 'Vöröstől a fehérig', 'Mindegy a sorrend'],
+['Mire jó a kóstolók közti víz és kenyér?', 'Semlegesíti a szájat a következő bor előtt', 'Csak a jóllakottságot szolgálja', 'Felerősíti az alkoholt', 'Édesebbé teszi a bort'],
+['Mit jelent a „köpőcsésze” egy borkóstolón?', 'Edény, amibe a kóstolt bort ki lehet köpni', 'Egy borospohár-fajta', 'A dekantáló neve', 'A jégvödör'],
+['Milyen az ideális borospince hőmérséklete?', 'Kb. 10–14 °C', 'Kb. 20–24 °C', 'Kb. 0–2 °C', 'Kb. 30 °C'],
+// --- Bor és gasztronómia ---
+['Melyik klasszikus párosítás a tokaji aszú mellé?', 'Libamáj', 'Halászlé', 'Rántott hús', 'Saláta'],
+['Melyik sajttal párosítják klasszikusan a Sauternes-t?', 'Roquefort', 'Mozzarella', 'Trappista', 'Feta'],
+['Melyik bor illik klasszikusan az osztrigához?', 'Chablis vagy pezsgő', 'Testes cabernet', 'Portói', 'Tokaji aszú'],
+['Melyik bor illik klasszikusan a kecskesajthoz?', 'Sauvignon blanc (pl. Sancerre)', 'Portói', 'Amarone', 'Barolo'],
+['Melyik bor illik klasszikusan a Stilton kéksajthoz?', 'Portói', 'Prosecco', 'Pinot grigio', 'Rozé'],
+['Melyik bor illik jobban egy grillezett marhasteakhez?', 'Testes vörös, pl. cabernet sauvignon', 'Könnyű muskotály', 'Édes rizling', 'Moscato d’Asti'],
+['Melyik bort ajánlanák klasszikusan a magyar halászléhez?', 'Kadarkát vagy könnyű vöröset', 'Tokaji aszút', 'Portóit', 'Édes pezsgőt'],
+['Milyen bort érdemes csípős, fűszeres ételhez választani?', 'Gyümölcsös, kicsit édeskés fehéret', 'Nagyon tanninos vöröset', 'Magas alkoholú szeszezett bort', 'Erősen tölgyes chardonnay-t'],
+['Mi a fröccs?', 'Bor és szódavíz keveréke', 'Bor és ásványvíz keveréke', 'Bor és gyümölcslé keveréke', 'Forralt bor'],
+['Mennyi bor és szóda van egy kisfröccsben?', '1 dl bor + 1 dl szóda', '2 dl bor + 1 dl szóda', '1 dl bor + 2 dl szóda', '3 dl bor + 2 dl szóda'],
+['Mennyi bor és szóda van egy nagyfröccsben?', '2 dl bor + 1 dl szóda', '1 dl bor + 1 dl szóda', '1 dl bor + 2 dl szóda', '3 dl bor + 1 dl szóda'],
+['Mi a hosszúlépés?', '1 dl bor + 2 dl szóda', '2 dl bor + 1 dl szóda', '3 dl bor + 2 dl szóda', '1 dl bor + 9 dl szóda'],
+['Mi a házmester?', '3 dl bor + 2 dl szóda', '2 dl bor + 3 dl szóda', '1 dl bor + 1 dl szóda', '5 dl bor + 1 dl szóda'],
+['Mi a viceházmester?', '2 dl bor + 3 dl szóda', '3 dl bor + 2 dl szóda', '4 dl bor + 1 dl szóda', '1 dl bor + 4 dl szóda'],
+['Ki találta fel a szódavizet gyártó eljárást Magyarországon?', 'Jedlik Ányos', 'Bláthy Ottó', 'Eötvös Loránd', 'Puskás Tivadar'],
+['Melyik költőnek tulajdonítják a „fröccs” szó megalkotását?', 'Vörösmarty Mihály', 'Petőfi Sándor', 'Arany János', 'Ady Endre'],
+['Mi a forralt bor alapja Magyarországon általában?', 'Vörösbor fűszerekkel', 'Pezsgő mézzel', 'Pálinka vízzel', 'Sör fahéjjal'],
+['Melyik híres olasz koktél alapja a Prosecco és az Aperol?', 'Aperol Spritz', 'Negroni', 'Bellini', 'Mojito'],
+['Melyik koktél készül Proseccóból és őszibarackpüréből?', 'Bellini', 'Mimosa', 'Kir', 'Sangria'],
+['Mi a Mimosa?', 'Pezsgő narancslével', 'Bor kólával', 'Vodka narancslével', 'Rum mentával'],
+['Mi a Kir?', 'Fehérbor feketeribizli-likőrrel', 'Vörösbor kólával', 'Pezsgő eperrel', 'Rozé szódával'],
+['Melyik spanyol italban keverik a vörösbort gyümölcsökkel?', 'Sangria', 'Sherry', 'Cava', 'Horchata'],
+['Mi a vegán bor?', 'Állati eredetű derítőszer nélkül készült bor', 'Szőlő nélkül készült bor', 'Alkoholmentes bor', 'Növényi édesítőszeres bor'],
+['Mivel derítették hagyományosan a bort, ami miatt nem minden bor vegán?', 'Tojásfehérjével vagy zselatinnal', 'Cukorral', 'Liszttel', 'Sóval'],
+// --- Néphagyomány, ünnepek ---
+['Melyik szent napján kóstolják hagyományosan az újbort?', 'Szent Márton (november 11.)', 'Szent István (augusztus 20.)', 'Szent Iván (június 24.)', 'Szent Miklós (december 6.)'],
+['Ki a szőlőművesek és a szőlő védőszentje, akinek napja május 25.?', 'Szent Orbán', 'Szent Márton', 'Szent Flórián', 'Szent Kristóf'],
+['Melyik szent napjához (január 22.) kötődik a mondás: „Ha megcsordul Vince, tele lesz a pince”?', 'Szent Vince', 'Szent Orbán', 'Szent Pál', 'Szent Antal'],
+['Mit jelent a „Vince-napi vesszővágás” hagyománya?', 'Vesszőt vágnak, és a rügyfakadásból jósolják a termést', 'Ekkor kezdik a szüretet', 'Ekkor töltik hordóba az újbort', 'Ekkor ültetnek új szőlőt'],
+['Mi a szüreti bál?', 'A szüret befejezését ünneplő mulatság', 'Az újbor kóstolója', 'A szőlőtelepítés ünnepe', 'Egy borverseny'],
+['Mi a présház?', 'A szőlő préselésére és a bor tárolására szolgáló épület a pince előtt', 'A pince alatti pihenő', 'A szőlőtőkék sora', 'A borkereskedés'],
+['Mi a lopó?', 'Üveg- vagy tökeszköz bor kiemelésére a hordóból', 'Szőlőtolvaj', 'Egy kosárfajta', 'Egy bortároló polc'],
+['Mi a „puttony” eredeti jelentése a szüreten?', 'Háton hordott szüreti edény', 'Egy bortípus', 'A hordó dugója', 'A pince ajtaja'],
+['Mit jelent a „koccintás” egyik népi magyarázata?', 'Hogy a bort minden érzékszervünk, a fülünk is élvezze', 'Hogy kiderüljön, tele van-e a pohár', 'Hogy a bor hamarabb hűljön', 'Hogy elijessze a darazsakat'],
+['Melyik római isten volt a bor istene?', 'Bacchus', 'Mars', 'Neptunus', 'Merkúr'],
+['Hogyan hívták a görögök a bor istenét?', 'Dionüszosz', 'Zeusz', 'Apollón', 'Hermész'],
+['Mit jelent a latin mondás: „In vino veritas”?', 'Borban az igazság', 'A bor az élet', 'Igyunk a barátságra', 'A bor öröme a szívé'],
+// --- Különleges tudnivalók ---
+['Mi a „gyöngyözőbor”?', 'Enyhén szénsavas bor, kisebb nyomással a pezsgőnél', 'Gyöngyökkel díszített palack', 'Egy édes desszertbor', 'Fehér vermut'],
+['Mit jelent a „DHC” (Districtus Hungaricus Controllatus) jelölés?', 'Magyar eredetvédett, szabályozott borvidéki bor', 'Dunántúli házi cuvée', 'Díjnyertes hordós bor', 'Desszertbor-kategória'],
+['Mit jelent az „OEM” jelölés a magyar borcímkén?', 'Oltalom alatt álló eredetmegjelölés', 'Országos export minőség', 'Organikus előállítás', 'Olaszrizling egyedi minőség'],
+['Mi az „újbor”?', 'Az adott évi szüretből készült, fiatalon fogyasztott bor', 'Egy új szőlőfajta bora', 'Egy újonnan alapított pincészet bora', 'Egy alkoholmentes bor'],
+['Mit jelent a „siller”?', 'Rozé és vörös közötti, rövid héjon áztatással készült bor', 'Egy pezsgőfajta', 'Egy fehér házasítás', 'Egy desszertbor'],
+['Mi a vermut?', 'Fűszernövényekkel ízesített, szeszezett bor', 'Egy szőlőfajta', 'Egy pezsgőmárka', 'Egy pálinkafajta'],
+['Mi a „pezsgősüveg alján lévő bemélyedés” neve?', 'Punt (fenékbehúzás)', 'Dugóház', 'Nyakgyűrű', 'Muselet'],
+['Mi a pezsgős dugót tartó dróthálós kosárka neve?', 'Muselet (drótkosár)', 'Punt', 'Kapszula', 'Lopó'],
+['Mi az a „terroir”?', 'A talaj, éghajlat, fekvés és emberi munka együttese, ami a bor jellegét adja', 'Egy francia hordótípus', 'Egy francia borospohár', 'A szüret kezdőnapja'],
+['Melyik égtáj felé néző domboldal kap a legtöbb napfényt az északi féltekén?', 'Déli', 'Északi', 'Keleti', 'Nyugati'],
+['Miért jó a szőlőnek a nagy tavak, folyók közelsége?', 'Kiegyenlítik a hőmérsékletet és visszaverik a fényt', 'Mert öntözni lehet belőlük', 'Mert távol tartják a madarakat', 'Mert sós a levegő'],
+['Mi a „zöldszüret”?', 'A fürtök egy részének eltávolítása nyáron a jobb minőségért', 'A zöld szőlő szürete', 'A szüret utáni kerti munka', 'A szőlőlevél gyűjtése'],
+['Mit jelent a „tőkénkénti terhelés”?', 'Hány fürtöt hagynak egy szőlőtőkén', 'A tőke súlyát', 'A permetszer mennyiségét', 'A hordó töltöttségét'],
+['Mi a peronoszpóra?', 'Egy gombás szőlőbetegség', 'Egy szőlőfajta', 'Egy borhiba', 'Egy hordótípus'],
+['Mi a lisztharmat?', 'Egy gombás szőlőbetegség, fehér bevonattal', 'Egy lisztes borhiba', 'Egy desszertbor', 'Egy pincepenész, ami jót tesz a bornak'],
+['Mi a nemespenész a tokaji pincék falán?', 'Cladosporium cellare, ami szabályozza a pince páratartalmát', 'Káros gomba, amit el kell távolítani', 'A szőlő betegsége', 'Mesterséges festék'],
+['Mi a borkősav kristályosodását megelőző eljárás neve?', 'Hidegstabilizálás', 'Derítés', 'Kénezés', 'Dekantálás'],
+['Melyik ország adja a világ parafadugóinak nagy részét?', 'Portugália', 'Franciaország', 'Olaszország', 'Görögország'],
+['Miből készül a parafadugó?', 'A paratölgy kérgéből', 'Műanyagból', 'Bükkfából', 'Gumiból'],
+['Milyen zárás terjedt el Új-Zélandon és Ausztráliában a dugó helyett?', 'Csavaros kupak', 'Viaszpecsét', 'Üvegdugó', 'Koronazár'],
+['Mi az „en primeur” vásárlás Bordeaux-ban?', 'A bor megvásárlása még palackozás előtt', 'Csak első osztályú borok vásárlása', 'Vásárlás a szüret napján', 'Vásárlás aukción'],
+['Mikor metszik a szőlőt?', 'Télen, kora tavasszal, a nyugalmi időszakban', 'Nyáron, érés közben', 'Ősszel, szüret előtt', 'Virágzáskor'],
+['Mikor virágzik általában a szőlő Magyarországon?', 'Május végén, június elején', 'Márciusban', 'Augusztusban', 'Októberben'],
+['Mikor kezdődik általában a szüret Magyarországon?', 'Augusztus végétől októberig', 'Májusban', 'Decemberben', 'Februárban'],
+['Mi a „zsendülés”?', 'Amikor a szőlőszem színt vált és puhulni kezd', 'A virágzás kezdete', 'A rügyfakadás', 'A lombhullás'],
+['Hány évet kell várni egy újonnan telepített szőlő első jó terméséig?', 'Kb. 3 évet', 'Fél évet', '1 hónapot', 'Kb. 15 évet'],
+['Kb. hány évig ad jó termést egy szőlőtőke?', 'Akár több évtizedig', 'Csak 2–3 évig', 'Csak egyszer terem', 'Pontosan 5 évig'],
+['Mit jelent a címkén az „ó-tőkés” (old vines) kifejezés?', 'Idős szőlőtőkékről szüretelt bort', 'Régi recept szerint készült bort', 'Régóta palackban érlelt bort', 'Egy pincészet régi márkáját']
+];

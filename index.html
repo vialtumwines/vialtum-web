@@ -1035,7 +1035,7 @@
   .footer-legal-links{ font-family:'Jost',sans-serif; font-size:.92rem; }
 
   /* JOGI SZÖVEGEK: az oldalon rejtve, felugró ablakban olvashatók */
-  #aszf, #adatvedelem{ display:none; }
+  #aszf, #adatvedelem, #jatekszabalyzat{ display:none; }
   .legal-overlay{ z-index:60; }
   .legal-overlay .modal{ max-width:760px; }
   .legal-doc{ color:var(--cream-dim); font-size:.98rem; }
@@ -1135,6 +1135,55 @@
   .google-rating .gr-score{ font-weight:700; font-size:1.05rem; }
   .google-rating .gr-stars{ color:#E8A317; letter-spacing:1px; }
   .google-rating .gr-count{ color:var(--cream-dim); }
+  #kviz.quiz-off{ display:none; }
+  .quiz-wrap{ display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:40px; }
+  @media (max-width:760px){ .quiz-wrap{ grid-template-columns:1fr; } }
+  .quiz-card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .quiz-lead{ margin:0 0 16px; color:var(--cream); line-height:1.6; }
+  .quiz-prize{ display:flex; gap:12px; align-items:center; background:var(--panel-alt); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
+  .quiz-prize .qp-ico{ font-size:1.8rem; }
+  .quiz-prize .qp-lab{ font-size:.8rem; color:var(--cream-dim); text-transform:uppercase; letter-spacing:.5px; }
+  .quiz-prize .qp-val{ font-weight:600; color:var(--cream); }
+  .quiz-meta, .quiz-note{ font-size:.85rem; color:var(--cream-dim); margin:8px 0; }
+  .quiz-note a{ color:inherit; text-decoration:underline; }
+  .quiz-btn-sub{ opacity:.75; font-weight:400; }
+  #quiz-play{ margin:8px 0; }
+  .quiz-done{ background:var(--panel-alt); border-radius:10px; padding:12px 14px; color:var(--cream); margin:8px 0; }
+  .quiz-board h3{ margin:0 0 12px; }
+  .quiz-rank{ list-style:none; margin:0; padding:0; }
+  .quiz-rank li{ display:flex; align-items:center; gap:10px; padding:8px 6px; border-bottom:1px solid var(--line); }
+  .quiz-rank li:last-child{ border-bottom:none; }
+  .quiz-rank li.me{ background:var(--panel-alt); border-radius:8px; }
+  .quiz-rank .qr-pos{ width:28px; text-align:center; color:var(--cream-dim); }
+  .quiz-rank .qr-nick{ flex:1; font-weight:600; color:var(--cream); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .quiz-rank .qr-days{ font-size:.55rem; letter-spacing:1px; color:var(--accent, var(--gold)); }
+  .quiz-rank .qr-pts{ font-weight:700; color:var(--cream); white-space:nowrap; }
+  .quiz-last{ margin-top:14px; font-size:.9rem; color:var(--cream-dim); }
+  .qz-check{ display:flex !important; gap:10px; align-items:flex-start; font-weight:400 !important; cursor:pointer; margin-top:14px; line-height:1.5; }
+  .qz-check input{ width:auto !important; margin-top:4px; }
+  .qz-check a{ color:var(--accent, var(--gold)); text-decoration:underline; }
+  .qz-top{ display:flex; justify-content:space-between; color:var(--cream-dim); font-size:.9rem; margin:6px 44px 8px 0; }
+  .qz-progress{ height:6px; background:var(--panel-alt); border-radius:3px; overflow:hidden; margin-bottom:18px; }
+  .qz-progress span{ display:block; height:100%; background:var(--wine, #6d1a2a); transition:width .3s; }
+  .qz-q{ font-size:1.25rem; line-height:1.4; margin:0 0 18px; }
+  .qz-opts{ display:grid; gap:10px; }
+  .qz-opt{ display:flex; gap:12px; align-items:center; text-align:left; width:100%; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--cream); font:inherit; font-size:1rem; cursor:pointer; transition:border-color .15s, background .15s; }
+  .qz-opt:hover:not(:disabled){ border-color:var(--gold); }
+  .qz-opt.picked{ background:var(--wine, #6d1a2a); color:#fff; border-color:var(--wine, #6d1a2a); }
+  .qz-opt:disabled{ cursor:default; }
+  .qz-letter{ width:28px; height:28px; flex-shrink:0; border-radius:50%; display:grid; place-items:center; background:var(--panel-alt); font-weight:700; font-size:.85rem; color:var(--cream); }
+  .qz-opt.picked .qz-letter{ background:rgba(255,255,255,.2); color:#fff; }
+  .qz-score{ font-size:1rem; color:var(--cream-dim); margin:4px 0 10px; }
+  .qz-score b{ font-size:2.6rem; color:var(--cream); margin-right:6px; }
+  .qz-score span{ display:block; }
+  .qz-rankline{ color:var(--cream); }
+  .qz-review{ padding-left:0; list-style:none; margin:14px 0; }
+  .qz-review li{ padding:8px 0; border-bottom:1px solid var(--line); font-size:.92rem; }
+  .qz-review li.ok .qz-rq{ color:var(--ok-fg, #2e7d32); }
+  .qz-review li.bad .qz-rq{ color:var(--mark-red, #b3261e); }
+  .qz-ra{ color:var(--cream-dim); margin-top:4px; }
+  .qz-tomorrow{ color:var(--cream-dim); font-size:.9rem; }
+  .qa-today li{ margin-bottom:10px; line-height:1.5; }
   .testimonial-source{ opacity:.7; font-weight:400; }
   .video-frame video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; }
   .gallery-item img[data-zoom]{ cursor:zoom-in; }
@@ -1315,6 +1364,7 @@
       <a href="#rolunk" data-nav="rolunk">Rólunk</a>
       <a href="#rendezveny" data-nav="rendezveny">Rendezvények</a>
       <a href="#borok" data-nav="borok" id="nav-borok" hidden>Boraink</a>
+      <a href="#kviz" data-nav="kviz">Borkvíz</a>
       <a href="#galeria" data-nav="galeria">Galéria</a>
       <a href="#kapcsolat" data-nav="kapcsolat">Kapcsolat</a>
     </div>
@@ -1446,6 +1496,12 @@
   </div>
 </div>
 
+<div class="wrap section" id="kviz">
+  <div class="eyebrow">Napi borkvíz</div>
+  <h2>Játssz és nyerj!</h2>
+  <div class="quiz-wrap" id="quiz-box"><div class="loading">Kvíz betöltése…</div></div>
+</div>
+
 <div class="wrap section" id="galeria">
   <div class="eyebrow">Pillanatképek</div>
   <h2>Korábbi eseményeink</h2>
@@ -1545,7 +1601,7 @@
     <div class="legal-note">Rendezvényeinken kép- és hangfelvétel készülhet, amelyeket a Vialtum Pince marketing- és kommunikációs célból (közösségi média, weboldal, egyéb promóciós anyagok) időbeli korlátozás nélkül felhasználhat. Rendezvényeinken való részvétellel a vendégek ezt tudomásul veszik. Amennyiben nem szeretnél a felvételeken szerepelni, kérjük, jelezd ezt a helyszínen a szervezőknek.</div>
     <button class="btn secondary btn-sm install-btn" id="install-btn" hidden>📱 Tedd ki a kezdőképernyőre</button>
     <div class="footer-legal-links">
-      <a href="#aszf">ÁSZF</a><span class="dot">·</span><a href="#adatvedelem">Adatkezelési tájékoztató</a>
+      <a href="#aszf">ÁSZF</a><span class="dot">·</span><a href="#adatvedelem">Adatkezelési tájékoztató</a><span class="dot">·</span><a href="#jatekszabalyzat">Borkvíz játékszabályzat</a>
     </div>
   </div>
 </footer>
@@ -1642,13 +1698,14 @@
       <li><strong>Ajánlatkérés</strong> (céges rendezvény, születésnap, pincebérlés, bor iránti érdeklődés) — név, cégnév (opcionális), e-mail cím, telefonszám, tervezett dátum és létszám, üzenet — ajánlat készítése, kapcsolattartás</li>
       <li><strong>Hírlevél</strong> — e-mail cím, a feliratkozás időpontja — tájékoztatás új kóstolókról, eseményekről</li>
       <li><strong>Vélemények</strong> — név (vagy anonim jelölés), értékelés és szöveges vélemény — jóváhagyás után megjelenítés a weboldalon</li>
+      <li><strong>Napi borkvíz</strong> — becenév, e-mail cím, a játék eredménye (pontszám, válaszidő, dátum) — a játék lebonyolítása, heti ranglista (csak becenévvel), a nyertes értesítése (részletek a <a href="#jatekszabalyzat">Játékszabályzatban</a>)</li>
     </ul>
 
     <h3>3. Az adatkezelés jogalapja</h3>
     <ul>
       <li><strong>GDPR 6. cikk (1) b)</strong> — szerződés teljesítése: a foglaláshoz szükséges adatok (név, elérhetőség, létszám, számlázási adatok).</li>
       <li><strong>GDPR 6. cikk (1) b)</strong> — szerződés teljesítése, illetve a szerződés megkötését megelőző lépések: ajándékutalvány-rendelés, a foglaláshoz kapcsolódó visszaigazoló, fizetési és emlékeztető e-mailek, ajánlatkérés.</li>
-      <li><strong>GDPR 6. cikk (1) a)</strong> — hozzájárulás: marketing célú kép-/hangfelvétel készítése és felhasználása; hírlevél; várólista és „Érdekel egy újabb időpont” jelentkezés; vélemény közzététele. A hozzájárulás bármikor visszavonható (a hírlevélről minden levél alján található személyes leiratkozó linkkel).</li>
+      <li><strong>GDPR 6. cikk (1) a)</strong> — hozzájárulás: marketing célú kép-/hangfelvétel készítése és felhasználása; hírlevél; várólista és „Érdekel egy újabb időpont” jelentkezés; vélemény közzététele; napi borkvíz. A hozzájárulás bármikor visszavonható (a hírlevélről minden levél alján található személyes leiratkozó linkkel).</li>
       <li><strong>GDPR 6. cikk (1) f)</strong> — jogos érdek: az admin felület biztonsági naplózása (pl. sikertelen bejelentkezési kísérletek); a kóstoló utáni köszönő és véleménykérő e-mail (a Vendég ennek bármikor, egy válasz-e-maillel ellentmondhat).</li>
       <li><strong>GDPR 6. cikk (1) c)</strong> — jogi kötelezettség: a számlázási adatok megőrzése a számviteli törvény szerint.</li>
     </ul>
@@ -1669,6 +1726,7 @@
       <li><strong>Ajánlatkérés:</strong> ha nem jön létre szerződés, a kérés beérkezésétől számított 1 évig; szerződés esetén a foglalási adatokkal azonos ideig.</li>
       <li><strong>Ajándékutalvány:</strong> a lejárattól számított 5 évig; a számlázási adatok 8 évig.</li>
       <li><strong>Vélemények:</strong> a közzététel visszavonásáig.</li>
+      <li><strong>Napi borkvíz:</strong> az eredmények 12 hét után automatikusan törlődnek; a nyertes adatai a nyeremény átadásáig, illetve a jogszabályban előírt ideig.</li>
       <li><strong>Biztonsági mentések:</strong> a heti mentésekből az utolsó 12 marad meg, a régebbiek automatikusan törlődnek.</li>
     </ul>
 
@@ -1693,7 +1751,40 @@
     <p>A weboldal alkoholtartalmú italok kóstolására szervez rendezvényeket, ezért a foglalást kizárólag nagykorú személy adhatja le, és a foglalási adatok is nagykorú Vendégtől származnak.</p>
 
     <h3>10. Sütik és helyi tárolás</h3>
-    <p>A weboldal saját maga nem használ követő vagy hirdetési sütiket. A böngésző helyi tárolójában (localStorage, gyorsítótár) a következőket jegyzi meg: a 18+ figyelmeztetés elfogadását, a választott megjelenést (világos/sötét) és nyelvet, valamint a gyorsabb betöltés érdekében az oldal nyilvános tartalmának (kóstolók, szabad helyek) egy másolatát. Ezek az adatok kizárólag a látogató saját eszközén tárolódnak, a Szolgáltató szerverére nem kerülnek át, és a böngésző beállításaiban bármikor törölhetők. A beágyazott külső tartalmak sütijeire a 4. pont vonatkozik.</p>
+    <p>A weboldal saját maga nem használ követő vagy hirdetési sütiket. A böngésző helyi tárolójában (localStorage, gyorsítótár) a következőket jegyzi meg: a 18+ figyelmeztetés elfogadását, a választott megjelenést (világos/sötét) és nyelvet, a borkvízben megadott becenevet és e-mail címet (hogy ne kelljen minden nap újra beírni), valamint a gyorsabb betöltés érdekében az oldal nyilvános tartalmának (kóstolók, szabad helyek) egy másolatát. Ezek az adatok kizárólag a látogató saját eszközén tárolódnak, a Szolgáltató szerverére nem kerülnek át, és a böngésző beállításaiban bármikor törölhetők. A beágyazott külső tartalmak sütijeire a 4. pont vonatkozik.</p>
+  </div>
+</div>
+
+<div class="wrap section" id="jatekszabalyzat">
+  <div class="eyebrow">Jogi tudnivalók</div>
+  <h2>Napi borkvíz – Játékszabályzat</h2>
+  <div class="legal-doc">
+    <h3>1. A Szervező</h3>
+    <div class="legal-contact">
+      <div><span class="k">Név</span>Gallai Adrián Márk E.V. (7020 Dunaföldvár, Mély út 10.)</div>
+      <div><span class="k">E-mail</span>vialtumwines@gmail.com</div>
+    </div>
+    <h3>2. A játék</h3>
+    <p>A „Napi borkvíz” a vialtumwines.hu weboldalon elérhető ingyenes tudáspróba (nem szerencsejáték). Naponta 5 új, feleletválasztós kérdés jelenik meg a borok világából; egy e-mail címmel naponta egyszer lehet játszani. A részvétel nem függ vásárlástól.</p>
+    <h3>3. Ki vehet részt?</h3>
+    <p>Minden <strong>18. életévét betöltött</strong> természetes személy, aki érvényes e-mail címmel és egy becenévvel regisztrál. Egy személy csak egy e-mail címmel játszhat. A Szervező, valamint közeli hozzátartozói és munkatársai nyereményre nem jogosultak.</p>
+    <h3>4. Pontozás és ranglista</h3>
+    <ul>
+      <li>Minden helyes válasz 10 pontot ér (naponta legfeljebb 50 pont).</li>
+      <li>A játékhét hétfő 0:00-tól vasárnap 23:59-ig tart (magyar idő szerint); a heti pontszám a hét napi pontszámainak összege.</li>
+      <li>Pontegyenlőség esetén az nyer, aki a héten összesen rövidebb idő alatt válaszolt; további egyezés esetén a Szervező sorsol.</li>
+      <li>A ranglistán kizárólag a becenév és a pontszám jelenik meg. Sértő, megtévesztő vagy más személy nevét használó becenevet a Szervező törölhet.</li>
+    </ul>
+    <h3>5. Nyeremény</h3>
+    <p>Az adott heti nyereményt a Szervező a weboldal kvíz-részében hirdeti meg (pl. ajándékutalvány, kóstolói kedvezmény vagy kóstolóhely, palack bor). Ha az adott hétre nincs megnevezve, meglepetés nyeremény jár. A nyeremény készpénzre nem váltható. Alkoholtartalmú nyeremény kizárólag személyesen, a Vialtum Pincében, az életkor igazolása mellett vehető át. A nyereménnyel kapcsolatos esetleges adóterhet a Szervező viseli.</p>
+    <h3>6. A nyertes értesítése</h3>
+    <p>A nyertest a játékhetet követő hétfőn a megadott e-mail címen értesítjük, és a becenevét a weboldalon közzétesszük. Ha a nyertes 14 napon belül nem jelentkezik, vagy kiderül, hogy nem felel meg a részvételi feltételeknek, a nyeremény a következő helyezettet illeti.</p>
+    <h3>7. Kizárás</h3>
+    <p>A Szervező kizárhatja a játékból azt, aki több e-mail címmel játszik, automatizált eszközt használ, vagy más módon megkerüli a szabályokat.</p>
+    <h3>8. Adatkezelés</h3>
+    <p>A játék során a Szervező a becenevet, az e-mail címet és a játék eredményeit (pontszám, válaszidő, dátum) kezeli a játék lebonyolítása, a ranglista és a nyertes értesítése céljából, a játékos hozzájárulása alapján. Az eredményeket 12 hét után automatikusan töröljük; a nyertes adatait a nyeremény átadásáig, illetve a jogszabályban előírt ideig őrizzük. Hírlevelet csak az kap, aki erre külön feliratkozik. Részletek: <a href="#adatvedelem">Adatkezelési tájékoztató</a>.</p>
+    <h3>9. Egyéb</h3>
+    <p>A Szervező fenntartja a jogot a játék vagy a jelen szabályzat módosítására, illetve a játék felfüggesztésére; a módosítás a weboldalon történő közzététellel lép hatályba, a már lezárt hetek eredményét nem érinti. Kérdés esetén írj a vialtumwines@gmail.com címre.</p>
   </div>
 </div>
 
@@ -2722,7 +2813,7 @@ function openLegal(id, forceHu){
   ov.onclick = (e) => { if(e.target === ov) close(); };
 }
 document.addEventListener('click', (e) => {
-  const a = e.target.closest && e.target.closest('a[href="#aszf"], a[href="#adatvedelem"]');
+  const a = e.target.closest && e.target.closest('a[href="#aszf"], a[href="#adatvedelem"], a[href="#jatekszabalyzat"]');
   if(!a) return;
   e.preventDefault();
   e.stopPropagation();
@@ -2761,7 +2852,7 @@ function handleDeepLink(){
     openQuizModal();
     return;
   }
-  if(hash === '#aszf' || hash === '#adatvedelem'){
+  if(hash === '#aszf' || hash === '#adatvedelem' || hash === '#jatekszabalyzat'){
     openLegal(hash.slice(1));
     return;
   }
@@ -3275,7 +3366,7 @@ function observeReveal(root){
   });
 
   // görgetéskor kiemeljük, melyik résznél jár a látogató
-  const sectionIds = ['kostolok','rolunk','velemenyek','galeria','utalvany','rendezveny','borok','helyszin','kapcsolat'];
+  const sectionIds = ['kostolok','rolunk','velemenyek','kviz','galeria','utalvany','rendezveny','borok','helyszin','kapcsolat'];
   const links = [...nav.querySelectorAll('[data-nav]')];
   function onScroll(){
     nav.classList.toggle('scrolled', nav.getBoundingClientRect().top <= 0 && window.scrollY > 200);
@@ -3987,6 +4078,7 @@ const ADMIN_TABS = [
   {id:'rolunk', label:'Rólunk'},
   {id:'velemenyek', label:'Vélemények'},
   {id:'galeria', label:'Galéria'},
+  {id:'kviz', label:'Borkvíz'},
   {id:'ertesitesek', label:'Értesítések és fizetés'},
   {id:'elozmenyek', label:'Előzmények'},
 ];
@@ -4235,6 +4327,9 @@ function renderAdmin(){
       <div class="sub" style="color:var(--cream-dim); font-size:0.9rem; margin-bottom:14px; line-height:1.5;">Céges rendezvény, születésnap, pincebérlés, borok iránti érdeklődés — minden, amit a vendégek az „Ajánlatkérés” űrlapon küldtek. Minden új kérésről email is érkezik.</div>
       <div id="quotes-editor"></div>`,
     hirlevel: `<h3 style="margin-top:0;">Hírlevél</h3><div id="newsletter-editor"></div>`,
+    kviz: `<h3 style="margin-top:0;">Napi borkvíz</h3>
+      <div class="sub" style="color:var(--cream-dim); font-size:0.9rem; margin-bottom:14px; line-height:1.5;">Naponta 5 kérdés, email-címenként egy játék. A heti (hétfő–vasárnap) ranglista első helyezettje nyer. Hétfő reggel 9 körül a rendszer automatikusan emailt küld nektek a nyertesről (email-címmel), a nyertesnek pedig gratuláló levelet.</div>
+      <div id="quiz-admin"><div class="loading">Betöltés…</div></div>`,
     borok: `<h3 style="margin-top:0;">Boraink</h3>
       <div class="sub" style="color:var(--cream-dim); font-size:0.9rem; margin-bottom:14px; line-height:1.5;">Az itt felvitt borok a főoldal „Boraink” részében jelennek meg (amíg nincs egy bor sem, a rész nem látszik). A vendégek az „Érdeklődöm” gombbal írhatnak egy-egy borról.</div>
       <div id="wines-editor"></div>`,
@@ -4369,6 +4464,7 @@ function renderAdmin(){
   });
   if(adminTab === 'ertesitesek') renderNotificationsEditor();
   if(adminTab === 'elozmenyek') renderHistoryEditor();
+  if(adminTab === 'kviz') renderQuizAdmin();
 }
 
 function openConfirmModal(title, message, onConfirm, confirmLabel){
@@ -5619,7 +5715,7 @@ if(CF_ANALYTICS_TOKEN && location.hostname.endsWith('vialtumwines.hu')){
 const STATIC_EN = [
   ['a[data-nav="kostolok"]', 'What’s on'], ['a[data-nav="naptar"]', 'Calendar'], ['a[data-nav="privat"]', 'Private tastings'],
   ['a[data-nav="utalvany"]', 'Gift vouchers'], ['a[data-nav="rolunk"]', 'About us'], ['a[data-nav="rendezveny"]', 'Groups & events'],
-  ['a[data-nav="borok"]', 'Our wines'], ['a[data-nav="galeria"]', 'Gallery'], ['a[data-nav="kapcsolat"]', 'Contact'],
+  ['a[data-nav="borok"]', 'Our wines'], ['a[data-nav="kviz"]', 'Wine quiz'], ['a[data-nav="galeria"]', 'Gallery'], ['#kviz > .eyebrow', 'Daily wine quiz'], ['#kviz > h2', 'Play and win!'], ['a[data-nav="kapcsolat"]', 'Contact'],
   ['.site-nav-cta', 'Book'], ['#site-nav-toggle', 'Menu'],
   ['.hero2 .badge', '🍷 Wine tastings & events · Dunaföldvár, Hungary'],
   ['.hero2 h1', 'Wine tastings in a <em>Hungarian wine cellar</em>'],
@@ -5653,7 +5749,7 @@ const STATIC_EN = [
   ['#helyszin a.btn', 'Open directions'],
   ['footer .contact-note', 'We aim to get back to you within a day. For questions or requests, contact us via any of the following:'],
   ['footer .legal-note', ['This website presents alcoholic beverages and offers bookings for wine tastings, so it is intended for adults (18+) only. Please attend our tastings only as an adult and drink responsibly.', 'Photos and recordings may be taken at our events and used by Vialtum Pince for marketing purposes (social media, website, other promotional material). By attending, guests acknowledge this. If you do not wish to appear in recordings, please tell the hosts on site.']],
-  ['footer .footer-legal-links', '<a href="#aszf">Terms</a><span class="dot">·</span><a href="#adatvedelem">Privacy Notice</a>'],
+  ['footer .footer-legal-links', '<a href="#aszf">Terms</a><span class="dot">·</span><a href="#adatvedelem">Privacy Notice</a><span class="dot">·</span><a href="#jatekszabalyzat">Wine quiz rules</a>'],
   ['#install-btn', '📱 Add to home screen'],
   ['.mobile-cta .mc-text', 'Next tasting<b id="mc-title">–</b>'], ['#mc-book', 'Book'],
   ['.vp-entry-question .eyebrow', 'Wine tasting bookings'], ['.vp-entry-question h2', 'Are you over <em>18</em>?'],
@@ -5686,16 +5782,25 @@ const LEGAL_EN = {
     <h3>Liability</h3><p>We organise tastings with due care but are not liable for damage resulting from a guest’s own behaviour, health or alcohol consumption. Liability for intentional or grossly negligent damage cannot be limited.</p>
     <h3>Complaints</h3><p>Please contact us first at vialtumwines@gmail.com. You may also turn to the conciliation body competent for your place of residence (for our seat: Tolna County Conciliation Board, 7100 Szekszárd, Arany János utca 23–25.), the EU online dispute resolution platform, or the consumer protection authority. Hungarian law applies.</p>
   </div>`,
+  jatekszabalyzat: `<div class="eyebrow">Legal</div><h2>Daily wine quiz — rules (English summary)</h2><div class="legal-doc">
+    <p class="legal-notice-box">This is an English summary for convenience. The binding version is the Hungarian “Játékszabályzat”. <a href="#" data-legal-hu="jatekszabalyzat">Show the Hungarian text</a></p>
+    <h3>Organiser</h3><p>Gallai Adrián Márk E.V., 7020 Dunaföldvár, Mély út 10., Hungary · vialtumwines@gmail.com</p>
+    <h3>The game</h3><p>A free knowledge quiz (not gambling): 5 new multiple-choice questions every day (in Hungarian). One play per email address per day. No purchase necessary. Open to adults aged 18 or over; the organiser’s family and staff cannot win.</p>
+    <h3>Scoring</h3><p>10 points per correct answer. The quiz week runs Monday 0:00 to Sunday 23:59 (Hungarian time); weekly points are the sum of daily points. Ties are decided by the shorter total answer time, then by draw. Only nicknames are shown on the leaderboard; offensive or misleading nicknames may be removed.</p>
+    <h3>Prize</h3><p>The weekly prize is announced in the quiz section (e.g. gift voucher, discount, tasting place or a bottle of wine; otherwise a surprise prize). Not exchangeable for cash. Alcoholic prizes can only be collected in person at the cellar with proof of age. Any tax on the prize is borne by the organiser.</p>
+    <h3>Winner</h3><p>The winner is notified by email on the following Monday and their nickname is published. If they do not respond within 14 days or are not eligible, the prize passes to the runner-up. Using multiple email addresses or automated tools leads to exclusion.</p>
+    <h3>Data</h3><p>We process your nickname, email and results to run the game, show the leaderboard and contact the winner, based on your consent. Results are deleted after 12 weeks. You only receive the newsletter if you opt in separately.</p>
+  </div>`,
   adatvedelem: `<div class="eyebrow">Legal</div><h2>Privacy Notice — English summary</h2><div class="legal-doc">
     <p class="legal-notice-box">This is an English summary for convenience. The legally binding version is the Hungarian “Adatkezelési tájékoztató”. <a href="#" data-legal-hu="adatvedelem">Show the Hungarian text</a></p>
     <h3>Controller</h3><p>Gallai Adrián Márk E.V. (7020 Dunaföldvár, Mély út 10., Hungary) · vialtumwines@gmail.com · +36 30 971 8911</p>
-    <h3>What we process and why</h3><p>Name, phone and email to handle your booking and keep in touch; billing address and (optional) tax number for invoicing; number of guests, chosen tasting/package, extras and time to organise the service; photos/recordings at events for marketing, based on consent. Also: service emails (booking confirmation, payment details, a reminder the day before and a thank-you/review request the day after); gift voucher orders (buyer’s name, email, phone, billing address; recipient’s name and personal message); waitlist and “notify me of a new date” sign-ups; enquiries (name, optional company, email, phone, date, group size, message); newsletter (email address); reviews (name or anonymous, rating and text).</p>
+    <h3>What we process and why</h3><p>Name, phone and email to handle your booking and keep in touch; billing address and (optional) tax number for invoicing; number of guests, chosen tasting/package, extras and time to organise the service; photos/recordings at events for marketing, based on consent. Also: service emails (booking confirmation, payment details, a reminder the day before and a thank-you/review request the day after); gift voucher orders (buyer’s name, email, phone, billing address; recipient’s name and personal message); waitlist and “notify me of a new date” sign-ups; enquiries (name, optional company, email, phone, date, group size, message); newsletter (email address); reviews (name or anonymous, rating and text); the daily wine quiz (nickname, email, score, answer time and date).</p>
     <h3>Legal bases (GDPR)</h3><p>Art. 6(1)(b) performance of contract for bookings, vouchers, service emails and enquiries; Art. 6(1)(a) consent for marketing photos/recordings, the newsletter, waitlist sign-ups and publishing reviews (withdrawable at any time — every newsletter has a personal unsubscribe link); Art. 6(1)(f) legitimate interest for admin security logging and the post-tasting thank-you email (you can object by replying); Art. 6(1)(c) legal obligation for keeping billing records.</p>
     <h3>Processors</h3><p>Booking data is stored in Google Sheets via Google Apps Script (Google LLC); the website is hosted by Cloudflare, Inc. Emails are sent via Gmail and website images, videos and weekly backups are stored on Google Drive. Cloudflare Web Analytics measures visits in aggregate without cookies. Embedded YouTube (privacy-enhanced mode), Vimeo, Instagram, TikTok and Google Maps content and Google Fonts connect your browser to those providers, which may set their own cookies. Providers may transfer data to the USA under their own frameworks (e.g. the EU–US Data Privacy Framework).</p>
-    <h3>Retention</h3><p>Booking data is kept for 5 years from the booking; billing data for 8 years where an invoice was issued (Hungarian accounting law); otherwise until you ask for deletion. Newsletter: until you unsubscribe. Waitlist/interest: up to 1 year after the tasting. Enquiries without a contract: 1 year. Vouchers: 5 years after expiry. Reviews: until withdrawn. Backups: the last 12 weekly copies.</p>
+    <h3>Retention</h3><p>Booking data is kept for 5 years from the booking; billing data for 8 years where an invoice was issued (Hungarian accounting law); otherwise until you ask for deletion. Newsletter: until you unsubscribe. Waitlist/interest: up to 1 year after the tasting. Enquiries without a contract: 1 year. Vouchers: 5 years after expiry. Reviews: until withdrawn. Quiz results: deleted after 12 weeks. Backups: the last 12 weekly copies.</p>
     <h3>Your rights</h3><p>You can request information, rectification, erasure, restriction, object to processing and request data portability. Consent can be withdrawn at any time. You can complain to the Hungarian supervisory authority NAIH (1055 Budapest, Falk Miksa utca 9–11., www.naih.hu).</p>
     <h3>Minors</h3><p>Bookings may only be made by adults.</p>
-    <h3>Cookies and local storage</h3><p>We use no tracking or advertising cookies of our own. Your browser stores your 18+ confirmation, theme, language and a cached copy of the public programme on your own device only; you can clear these at any time.</p>
+    <h3>Cookies and local storage</h3><p>We use no tracking or advertising cookies of our own. Your browser stores your 18+ confirmation, theme, language, your quiz nickname and email and a cached copy of the public programme on your own device only; you can clear these at any time.</p>
   </div>`
 };
 
@@ -5810,8 +5915,8 @@ function applyContent(){
 }
 
 /* --- szekciók sorrendje és láthatósága --- */
-const SECTION_IDS = ['kostolok','rolunk','velemenyek','galeria','utalvany','rendezveny','borok','helyszin'];
-const SECTION_NAMES = { kostolok:'Program', rolunk:'Rólunk', velemenyek:'Vélemények', galeria:'Galéria', utalvany:'Utalvány', rendezveny:'Rendezvények', borok:'Boraink', helyszin:'Helyszín' };
+const SECTION_IDS = ['kostolok','rolunk','velemenyek','kviz','galeria','utalvany','rendezveny','borok','helyszin'];
+const SECTION_NAMES = { kostolok:'Program', rolunk:'Rólunk', velemenyek:'Vélemények', kviz:'Borkvíz', galeria:'Galéria', utalvany:'Utalvány', rendezveny:'Rendezvények', borok:'Boraink', helyszin:'Helyszín' };
 function currentSectionOrder(){
   return Array.from(document.querySelectorAll(SECTION_IDS.map(id => '#' + id).join(','))).map(el => el.id);
 }
@@ -6104,7 +6209,7 @@ document.getElementById('edit-voucher-design').addEventListener('click', openVou
 
 /* --- jogi szövegek felülírása --- */
 function applyLegalOverrides(){
-  ['aszf','adatvedelem'].forEach(id => {
+  ['aszf','adatvedelem','jatekszabalyzat'].forEach(id => {
     const el = document.getElementById(id);
     if(!el) return;
     if(el.dataset.orig === undefined) el.dataset.orig = el.innerHTML;
@@ -6669,7 +6774,310 @@ function renderPublicAll(){
   renderAboutMedia();
   renderTestimonialsPublic();
   renderGalleryPublic();
+  renderQuizSection();
   if(currentView === 'packages') renderPackagesBrowseView();
+}
+
+/* =====================================================================
+   NAPI BORKVÍZ — naponta 5 kérdés, heti ranglista, heti nyertes.
+   A kérdéseket és a helyes válaszokat csak az Apps Script ismeri
+   (quiz-start / quiz-submit); a böngésző a becenevet és az emailt
+   jegyzi meg (vp-quiz), hogy ne kelljen minden nap újra beírni.
+   ===================================================================== */
+let QUIZ_INFO = null;
+let QUIZ_LOADING = false;
+const QUIZ_LS = 'vp-quiz';
+function quizLocal(){ try{ return JSON.parse(localStorage.getItem(QUIZ_LS) || '{}') || {}; }catch(e){ return {}; } }
+function quizSaveLocal(o){ try{ localStorage.setItem(QUIZ_LS, JSON.stringify(Object.assign(quizLocal(), o))); }catch(e){} }
+function quizAddDays(ds, n){ const d = new Date(ds + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function quizIsoWeek(ds){
+  const d = new Date(ds + 'T12:00:00Z');
+  const dayNum = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dayNum + 3);
+  const y = d.getUTCFullYear(), jan4 = new Date(Date.UTC(y, 0, 4));
+  const wk = 1 + Math.round(((d - jan4) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
+  return y + '-W' + String(wk).padStart(2, '0');
+}
+function quizWeekRange(ds){ const d = new Date(ds + 'T12:00:00Z'); const mon = quizAddDays(ds, -((d.getUTCDay() + 6) % 7)); return [mon, quizAddDays(mon, 6)]; }
+function quizRangeText(r){ return r ? `${fmtDate(r[0])} – ${fmtDate(r[1])}` : ''; }
+
+async function loadQuizBoard(){
+  if(QUIZ_LOADING) return;
+  QUIZ_LOADING = true;
+  try{
+    const r = await adminApiCall('quiz-board', {});
+    // ha a háttérrendszer (Apps Script) még nem ismeri a kvízt, a rész rejtve marad
+    QUIZ_INFO = (r && r.ok) ? r : { enabled: false };
+  }catch(e){ if(!QUIZ_INFO) QUIZ_INFO = { enabled: false }; }
+  QUIZ_LOADING = false;
+  renderQuizSection();
+}
+function setupQuizLoader(){
+  const sec = document.getElementById('kviz');
+  if(!sec) return;
+  if(!('IntersectionObserver' in window)){ loadQuizBoard(); return; }
+  const io = new IntersectionObserver((entries) => {
+    if(entries.some(e => e.isIntersecting)){ io.disconnect(); loadQuizBoard(); }
+  }, { rootMargin: '600px 0px' });
+  io.observe(sec);
+}
+function renderQuizSection(){
+  const host = document.getElementById('quiz-box');
+  if(!host) return;
+  const sec = document.getElementById('kviz');
+  const navLink = document.querySelector('a[data-nav="kviz"]');
+  const off = !!(QUIZ_INFO && QUIZ_INFO.enabled === false);
+  sec.classList.toggle('quiz-off', off);
+  if(navLink) navLink.hidden = off;
+  if(off) return;
+  if(!QUIZ_INFO){
+    host.innerHTML = `<div class="loading">${L('Kvíz betöltése…','Loading quiz…')}</div>`;
+    return;
+  }
+  const loc = quizLocal();
+  const playedToday = loc.lastDay === QUIZ_INFO.day && loc.lastResult;
+  const myNick = (loc.nick || '').toLowerCase();
+  const board = QUIZ_INFO.board || [];
+  host.innerHTML = `
+    <div class="quiz-card quiz-intro">
+      <p class="quiz-lead">${L('Minden nap 5 új kérdés a borok világából. Gyűjts pontot egész héten — vasárnap éjfélkor a ranglista első helyezettje nyer!','5 new wine questions every day. Collect points all week — the top of the leaderboard at Sunday midnight wins!')}</p>
+      <div class="quiz-prize"><span class="qp-ico" aria-hidden="true">🎁</span><div><div class="qp-lab">${L('E heti nyeremény','This week’s prize')}</div><div class="qp-val">${escHtml(QUIZ_INFO.prize || L('Meglepetés nyeremény','Surprise prize'))}</div></div></div>
+      <div class="quiz-meta">${L('Játékhét','Quiz week')}: ${quizRangeText(QUIZ_INFO.weekRange)} · ${QUIZ_INFO.players} ${L('játékos','players')}</div>
+      ${playedToday
+        ? `<div class="quiz-done">✓ ${L(`Ma már játszottál: ${loc.lastResult.points} pont. Holnap új kérdések várnak!`, `You played today: ${loc.lastResult.points} points. New questions tomorrow!`)}</div>`
+        : `<button class="btn" id="quiz-play" type="button">${L('Mai kvíz indítása','Start today’s quiz')} <span class="quiz-btn-sub">· 5 ${L('kérdés','questions')}</span></button>`}
+      ${LANG === 'en' ? '<div class="quiz-note">The questions are in Hungarian.</div>' : ''}
+      <div class="quiz-note">18+ · <a href="#jatekszabalyzat">${L('Játékszabályzat','Rules')}</a></div>
+    </div>
+    <div class="quiz-card quiz-board">
+      <h3>${L('Heti ranglista','This week’s leaderboard')}</h3>
+      ${board.length ? `<ol class="quiz-rank">${board.map((p, i) => `
+        <li class="${p.nick.toLowerCase() === myNick ? 'me' : ''}${i === 0 ? ' first' : ''}">
+          <span class="qr-pos">${i === 0 ? '🏆' : (i + 1) + '.'}</span>
+          <span class="qr-nick">${escHtml(p.nick)}</span>
+          <span class="qr-days" title="${L('játszott napok','days played')}">${'●'.repeat(Math.min(7, p.days))}</span>
+          <span class="qr-pts">${p.points} ${L('pont','pts')}</span>
+        </li>`).join('')}</ol>`
+        : `<div class="empty-note">${L('Ezen a héten még senki nem játszott — légy te az első!','Nobody has played this week yet — be the first!')}</div>`}
+      ${QUIZ_INFO.lastWinner ? `<div class="quiz-last">🥂 ${L('Múlt heti nyertes','Last week’s winner')}: <b>${escHtml(QUIZ_INFO.lastWinner.nick)}</b> (${QUIZ_INFO.lastWinner.points} ${L('pont','pts')})</div>` : ''}
+    </div>`;
+  const btn = document.getElementById('quiz-play');
+  if(btn) btn.onclick = openQuizGame;
+}
+
+function openQuizGame(){
+  const loc = quizLocal();
+  const modal = document.getElementById('modal-content');
+  modal.style.maxWidth = '560px';
+  modal.innerHTML = `
+    <button class="close-x" id="close-modal" aria-label="${L('Bezár','Close')}">✕</button>
+    <h2>${L('Napi borkvíz','Daily wine quiz')}</h2>
+    <div class="sub">${L('5 kérdés · minden helyes válasz 10 pont · számít a gyorsaság is','5 questions · 10 points each · speed breaks ties')}</div>
+    <label for="qz-nick">${L('Becenév (ez látszik a ranglistán)','Nickname (shown on the leaderboard)')}</label>
+    <input type="text" id="qz-nick" maxlength="20" autocomplete="nickname" value="${escHtml(loc.nick || '')}" placeholder="${L('pl. Borbarát','e.g. WineLover')}">
+    <label for="qz-email">Email <span style="font-weight:400; color:var(--cream-dim);">(${L('nem jelenik meg; ide értesítünk, ha nyersz','not shown; we contact you here if you win')})</span></label>
+    <input type="email" id="qz-email" autocomplete="email" inputmode="email" value="${escHtml(loc.email || '')}" placeholder="email@cimed.hu">
+    <label class="qz-check"><input type="checkbox" id="qz-accept" ${loc.accepted ? 'checked' : ''}> <span>${L('Elmúltam 18 éves, és elfogadom a','I am 18 or over and accept the')} <a href="#jatekszabalyzat">${L('Játékszabályzatot','Rules')}</a> ${L('és az','and the')} <a href="#adatvedelem">${L('Adatkezelési tájékoztatót','Privacy Notice')}</a>.</span></label>
+    <label class="qz-check"><input type="checkbox" id="qz-news"> <span>${L('Feliratkozom a hírlevélre is (új kóstolók, események) — nem kötelező','Also subscribe me to the newsletter (optional)')}</span></label>
+    <div class="error-box" id="qz-error" style="display:none;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn secondary" id="cancel-modal">${L('Mégse','Cancel')}</button>
+      <button type="button" class="btn" id="qz-go">${L('Indulhat!','Let’s go!')}</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('close-modal').onclick = closeModal;
+  document.getElementById('cancel-modal').onclick = closeModal;
+  const err = (t) => { const b = document.getElementById('qz-error'); b.textContent = t; b.style.display = t ? 'block' : 'none'; };
+  document.getElementById('qz-go').onclick = async () => {
+    const nick = document.getElementById('qz-nick').value.trim();
+    const email = document.getElementById('qz-email').value.trim();
+    const newsletter = document.getElementById('qz-news').checked;
+    if(nick.length < 2) return err(L('Adj meg egy legalább 2 betűs becenevet.','Please enter a nickname of at least 2 characters.'));
+    if(!/^\S+@\S+\.\S+$/.test(email)) return err(L('Adj meg egy érvényes email-címet.','Please enter a valid email address.'));
+    if(!document.getElementById('qz-accept').checked) return err(L('A játékhoz el kell fogadnod a feltételeket.','Please accept the conditions to play.'));
+    err('');
+    quizSaveLocal({ nick, email, accepted: true });
+    const go = document.getElementById('qz-go');
+    go.disabled = true; go.textContent = L('Kérdések betöltése…','Loading questions…');
+    let game = loc.game && loc.game.day === (QUIZ_INFO && QUIZ_INFO.day) ? loc.game : null;
+    if(!game){
+      try{
+        const r = await adminApiCall('quiz-start', {});
+        if(!r || !r.ok){ go.disabled = false; go.textContent = L('Indulhat!','Let’s go!'); return err(r && r.error === 'disabled' ? L('A kvíz most szünetel.','The quiz is paused right now.') : L('Nem sikerült betölteni, próbáld újra.','Could not load, please try again.')); }
+        QUIZ_INFO = r;
+        game = { day: r.day, token: r.token, questions: r.questions, started: Date.now() };
+        quizSaveLocal({ game });
+      }catch(e){ go.disabled = false; go.textContent = L('Indulhat!','Let’s go!'); return err(L('Hálózati hiba, próbáld újra.','Network error, please try again.')); }
+    }
+    runQuizGame(game, { nick, email, newsletter });
+  };
+}
+function runQuizGame(game, who){
+  const modal = document.getElementById('modal-content');
+  const answers = [];
+  let timer = null;
+  const fmtT = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+  const show = (i) => {
+    const q = game.questions[i];
+    modal.innerHTML = `
+      <button class="close-x" id="close-modal" aria-label="${L('Bezár','Close')}">✕</button>
+      <div class="qz-top"><span>${i + 1} / ${game.questions.length}</span><span class="qz-timer" id="qz-timer">⏱ ${fmtT(Date.now() - game.started)}</span></div>
+      <div class="qz-progress"><span style="width:${(i / game.questions.length) * 100}%"></span></div>
+      <h2 class="qz-q">${escHtml(q.q)}</h2>
+      <div class="qz-opts">${q.options.map((o, k) => `<button type="button" class="qz-opt" data-k="${k}"><span class="qz-letter">${'ABCD'[k]}</span>${escHtml(o)}</button>`).join('')}</div>`;
+    document.getElementById('close-modal').onclick = () => { clearInterval(timer); closeModal(); };
+    modal.querySelectorAll('.qz-opt').forEach(b => b.onclick = () => {
+      answers[i] = Number(b.dataset.k);
+      modal.querySelectorAll('.qz-opt').forEach(x => x.disabled = true);
+      b.classList.add('picked');
+      setTimeout(() => { if(i + 1 < game.questions.length) show(i + 1); else submit(); }, 260);
+    });
+  };
+  timer = setInterval(() => { const t = document.getElementById('qz-timer'); if(t) t.textContent = '⏱ ' + fmtT(Date.now() - game.started); else clearInterval(timer); }, 1000);
+  const submit = async () => {
+    clearInterval(timer);
+    modal.innerHTML = `<div class="loading" style="padding:40px 0;">${L('Kiértékelés…','Scoring…')}</div>`;
+    let r = null;
+    try{ r = await adminApiCall('quiz-submit', { token: game.token, answers, nick: who.nick, email: who.email, newsletter: who.newsletter }); }catch(e){ r = null; }
+    if(r && r.error === 'nick-taken'){
+      modal.innerHTML = `<button class="close-x" id="close-modal">✕</button><h2>${L('Ez a becenév foglalt','Nickname taken')}</h2>
+        <p style="color:var(--cream-dim);">${L('Ezt a becenevet a héten már más használja. Válassz másikat — a válaszaid megmaradnak.','Someone else uses this nickname this week. Choose another — your answers are kept.')}</p>
+        <label for="qz-nick2">${L('Új becenév','New nickname')}</label><input type="text" id="qz-nick2" maxlength="20" value="${escHtml(who.nick)}">
+        <div class="modal-actions"><button class="btn" id="qz-nick-go">${L('Küldés','Submit')}</button></div>`;
+      document.getElementById('close-modal').onclick = closeModal;
+      document.getElementById('qz-nick-go').onclick = () => {
+        const n = document.getElementById('qz-nick2').value.trim();
+        if(n.length < 2) return;
+        who.nick = n; quizSaveLocal({ nick: n }); submit();
+      };
+      return;
+    }
+    if(r && (r.error === 'expired' || r.error === 'bad-token')){
+      quizSaveLocal({ game: null });
+      modal.innerHTML = `<button class="close-x" id="close-modal">✕</button><h2>${L('Közben új nap kezdődött','A new day has started')}</h2><p style="color:var(--cream-dim);">${L('A tegnapi kérdéssor lejárt. Indítsd újra a kvízt a mai kérdésekkel!','Yesterday’s quiz has expired. Start again with today’s questions!')}</p><div class="modal-actions"><button class="btn" id="qz-again">${L('Újra','Restart')}</button></div>`;
+      document.getElementById('close-modal').onclick = closeModal;
+      document.getElementById('qz-again').onclick = openQuizGame;
+      return;
+    }
+    if(!r || (!r.ok && r.error !== 'already')){
+      modal.innerHTML = `<button class="close-x" id="close-modal">✕</button><h2>${L('Hiba történt','Something went wrong')}</h2><p style="color:var(--cream-dim);">${L('Nem sikerült elküldeni a válaszaidat. Ellenőrizd a netkapcsolatot, és próbáld újra.','Could not send your answers. Please check your connection and try again.')}</p><div class="modal-actions"><button class="btn" id="qz-retry">${L('Újraküldés','Retry')}</button></div>`;
+      document.getElementById('close-modal').onclick = closeModal;
+      document.getElementById('qz-retry').onclick = submit;
+      return;
+    }
+    const already = r.error === 'already';
+    const res = r.result || {};
+    if(r.ok){ QUIZ_INFO = r; }
+    quizSaveLocal({ lastDay: game.day, lastResult: { points: res.points, correct: res.correct }, game: null });
+    renderQuizSection();
+    const sol = r.solution || [];
+    modal.innerHTML = `
+      <button class="close-x" id="close-modal" aria-label="${L('Bezár','Close')}">✕</button>
+      <h2>${already ? L('Ma már játszottál','You already played today') : (res.correct >= 4 ? L('Szép volt! 🍷','Well done! 🍷') : res.correct >= 2 ? L('Nem rossz! 🍇','Not bad! 🍇') : L('Holnap új esély! 🍀','New chance tomorrow! 🍀'))}</h2>
+      <div class="qz-score"><b>${res.points}</b> ${L('pont','points')}<span>${res.correct}/5 ${L('helyes','correct')}${res.secs ? ` · ${Math.floor(res.secs / 60)}:${String(res.secs % 60).padStart(2, '0')}` : ''}</span></div>
+      ${res.rank ? `<p class="qz-rankline">${L(`Jelenleg a(z) <b>${res.rank}.</b> helyen állsz a heti ranglistán (${res.weekPoints} pont).`, `You are currently <b>#${res.rank}</b> on this week’s leaderboard (${res.weekPoints} points).`)}</p>` : ''}
+      ${already ? '' : `<ol class="qz-review">${game.questions.map((q, i) => {
+        const ok = answers[i] === sol[i];
+        return `<li class="${ok ? 'ok' : 'bad'}"><div class="qz-rq">${ok ? '✓' : '✗'} ${escHtml(q.q)}</div>${ok ? '' : `<div class="qz-ra">${L('Helyes válasz','Correct answer')}: <b>${escHtml(q.options[sol[i]] || '')}</b>${answers[i] !== undefined ? ` · ${L('a te válaszod','your answer')}: ${escHtml(q.options[answers[i]] || '')}` : ''}</div>`}</li>`;
+      }).join('')}</ol>`}
+      <p class="qz-tomorrow">${L('Holnap újabb 5 kérdés vár — minden nap számít a heti pontversenyben!','Another 5 questions tomorrow — every day counts!')}</p>
+      <div class="modal-actions"><button type="button" class="btn" id="qz-close">${L('Ranglista','Leaderboard')}</button></div>`;
+    const done = () => { closeModal(); const s = document.getElementById('kviz'); if(s) s.scrollIntoView({ behavior: 'smooth' }); };
+    document.getElementById('close-modal').onclick = closeModal;
+    document.getElementById('qz-close').onclick = done;
+  };
+  show(0);
+}
+
+/* --- admin: Borkvíz fül --- */
+let QUIZ_SETTINGS = {};
+let QUIZ_CUSTOM = [];
+let QUIZ_ADMIN_WEEK = '';
+async function loadQuizAdminData(){
+  try{ const r = await sheetsStorage.get('kostolo-kviz-beallitasok'); QUIZ_SETTINGS = r && r.value ? JSON.parse(r.value) : {}; }catch(e){ QUIZ_SETTINGS = {}; }
+  try{ const r = await sheetsStorage.get('kostolo-kviz-sajat-kerdesek'); QUIZ_CUSTOM = r && r.value ? JSON.parse(r.value) : []; }catch(e){ QUIZ_CUSTOM = []; }
+}
+async function saveQuizSettings(){ try{ return await sheetsStorage.set('kostolo-kviz-beallitasok', JSON.stringify(QUIZ_SETTINGS)); }catch(e){ return false; } }
+async function saveQuizCustom(){ try{ return await sheetsStorage.set('kostolo-kviz-sajat-kerdesek', JSON.stringify(QUIZ_CUSTOM)); }catch(e){ return false; } }
+async function renderQuizAdmin(){
+  const host = document.getElementById('quiz-admin');
+  if(!host) return;
+  await loadQuizAdminData();
+  let data = null;
+  try{ data = await adminApiCall('quiz-admin', { password: ADMIN_SESSION.password, week: QUIZ_ADMIN_WEEK }); }catch(e){ data = null; }
+  if(!document.getElementById('quiz-admin')) return;
+  if(!data || !data.ok){
+    host.innerHTML = `<div class="error-box" style="display:block;">A kvíz adatai nem tölthetők be. Ha most frissítettétek az oldalt, ellenőrizzétek, hogy az Apps Script új verziója (Deploy → New version) élesítve van-e.</div>`;
+    return;
+  }
+  const today = data.today;
+  const weeks = [0, 1, 2, 3].map(n => { const d = quizAddDays(quizWeekRange(today)[0], n * 7); return { key: quizIsoWeek(d), range: quizWeekRange(d) }; });
+  const prizes = QUIZ_SETTINGS.prizes || {};
+  const banned = (QUIZ_SETTINGS.banned || []).map(x => String(x).toLowerCase());
+  const winners = Object.entries(QUIZ_SETTINGS.winners || {}).sort((a, b) => b[0].localeCompare(a[0]));
+  const fmtS = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  host.innerHTML = `
+    <label class="qz-check" style="margin-bottom:18px;"><input type="checkbox" id="qa-enabled" ${QUIZ_SETTINGS.enabled !== false ? 'checked' : ''}> <span><b>A kvíz be van kapcsolva</b> (ha kikapcsolod, a rész eltűnik az oldalról)</span></label>
+    <h3>Heti nyeremények</h3>
+    <div class="sub" style="color:var(--cream-dim); font-size:0.85rem; margin-bottom:10px;">Hétről hétre más lehet. Ha üresen hagyod: „Meglepetés nyeremény”. Pl. „5000 Ft-os utalvány”, „1 palack Vialtum rozé”, „ingyen hely a következő kóstolóra”.</div>
+    ${weeks.map((w, i) => `<label for="qa-prize-${i}">${i === 0 ? 'Ez a hét' : i === 1 ? 'Jövő hét' : (i + 1) + '. hét'} (${quizRangeText(w.range)})</label><input type="text" id="qa-prize-${i}" data-week="${w.key}" maxlength="120" value="${escHtml(prizes[w.key] || '')}" placeholder="Meglepetés nyeremény">`).join('')}
+    <div class="row-actions"><button class="btn" id="qa-save">Nyeremények és beállítás mentése</button></div>
+
+    <h3 style="margin-top:30px;">Ranglista</h3>
+    <label for="qa-week">Hét</label>
+    <select id="qa-week">${data.weeks.map(w => `<option value="${w}" ${w === data.week ? 'selected' : ''}>${w} (${quizRangeText(quizWeekRange(quizAddDays(w.slice(0, 4) + '-01-04', (Number(w.slice(6)) - 1) * 7)))})</option>`).join('')}</select>
+    ${data.board.length ? `<div class="table-scroll"><table><thead><tr><th>#</th><th>Becenév</th><th>Email</th><th>Pont</th><th>Napok</th><th>Össz. idő</th><th></th></tr></thead><tbody>
+      ${data.board.map((p, i) => `<tr style="${p.banned ? 'opacity:.5;' : ''}"><td>${i + 1}.</td><td>${escHtml(p.nick)}</td><td>${escHtml(p.email)}</td><td>${p.points}</td><td>${p.days}</td><td>${fmtS(p.secs)}</td><td><button class="btn ghost" data-ban="${escHtml(p.email)}">${p.banned ? 'Visszaenged' : 'Kizár'}</button></td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty-note">Ezen a héten még senki nem játszott.</div>'}
+
+    <h3 style="margin-top:30px;">Korábbi nyertesek</h3>
+    ${winners.length ? `<div class="table-scroll"><table><thead><tr><th>Hét</th><th>Becenév</th><th>Email</th><th>Pont</th><th>Nyeremény</th></tr></thead><tbody>
+      ${winners.map(([w, v]) => `<tr><td>${w}</td><td>${escHtml(v.nick)}</td><td>${escHtml(v.email || '')}</td><td>${v.points}</td><td>${escHtml(v.prize || 'Meglepetés')}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty-note">Még nincs lezárt hét. Az első nyertest a rendszer hétfő reggel hirdeti ki.</div>'}
+
+    <h3 style="margin-top:30px;">A mai kérdések</h3>
+    <ol class="qa-today">${data.todayQuestions.map(q => `<li>${escHtml(q.q)}<br><span style="color:var(--cream-dim);">${q.options.map((o, k) => k === q.correct ? `<b style="color:var(--ok-fg);">${escHtml(o)} ✓</b>` : escHtml(o)).join(' · ')}</span></li>`).join('')}</ol>
+    <div class="sub" style="color:var(--cream-dim); font-size:0.85rem;">A kérdésbankban ${data.bankSize} kérdés van (${Math.floor(data.bankSize / 5)} napra elég ismétlés nélkül, utána új sorrendben kezdődik elölről).</div>
+
+    <h3 style="margin-top:30px;">Saját kérdések</h3>
+    <div class="sub" style="color:var(--cream-dim); font-size:0.85rem; margin-bottom:10px;">Az itt felvitt kérdések bekerülnek a bankba (pl. a pincéről, a saját borokról, a kóstolókról). A sorrendet a rendszer keveri; a válaszlehetőségeket is.</div>
+    ${QUIZ_CUSTOM.length ? `<ol class="qa-today">${QUIZ_CUSTOM.map(q => `<li>${escHtml(q.q)} — <b>${escHtml(q.a[0])}</b> <button class="btn ghost" data-del-q="${q.id}">Törlés</button></li>`).join('')}</ol>` : ''}
+    <label for="qa-q">Kérdés</label><input type="text" id="qa-q" maxlength="200" placeholder="pl. Melyik évben nyitott a Vialtum Pince?">
+    <label for="qa-a0">Helyes válasz</label><input type="text" id="qa-a0" maxlength="100">
+    <label for="qa-a1">Rossz válasz 1</label><input type="text" id="qa-a1" maxlength="100">
+    <label for="qa-a2">Rossz válasz 2</label><input type="text" id="qa-a2" maxlength="100">
+    <label for="qa-a3">Rossz válasz 3</label><input type="text" id="qa-a3" maxlength="100">
+    <div class="row-actions"><button class="btn secondary" id="qa-add">+ Kérdés hozzáadása</button></div>`;
+
+  document.getElementById('qa-save').onclick = async () => {
+    QUIZ_SETTINGS.enabled = document.getElementById('qa-enabled').checked;
+    QUIZ_SETTINGS.prizes = Object.assign({}, QUIZ_SETTINGS.prizes);
+    host.querySelectorAll('[data-week]').forEach(inp => { const v = inp.value.trim(); if(v) QUIZ_SETTINGS.prizes[inp.dataset.week] = v; else delete QUIZ_SETTINGS.prizes[inp.dataset.week]; });
+    showSaveToast(await saveQuizSettings());
+    QUIZ_INFO = null; loadQuizBoard();
+  };
+  document.getElementById('qa-week').onchange = (e) => { QUIZ_ADMIN_WEEK = e.target.value; renderQuizAdmin(); };
+  host.querySelectorAll('[data-ban]').forEach(b => b.onclick = async () => {
+    const em = b.dataset.ban.toLowerCase();
+    const list = (QUIZ_SETTINGS.banned || []).map(x => String(x).toLowerCase());
+    QUIZ_SETTINGS.banned = list.includes(em) ? list.filter(x => x !== em) : list.concat([em]);
+    showSaveToast(await saveQuizSettings());
+    renderQuizAdmin(); QUIZ_INFO = null; loadQuizBoard();
+  });
+  host.querySelectorAll('[data-del-q]').forEach(b => b.onclick = async () => {
+    QUIZ_CUSTOM = QUIZ_CUSTOM.filter(q => q.id !== b.dataset.delQ);
+    showSaveToast(await saveQuizCustom());
+    renderQuizAdmin();
+  });
+  document.getElementById('qa-add').onclick = async () => {
+    const q = document.getElementById('qa-q').value.trim();
+    const a = [0, 1, 2, 3].map(k => document.getElementById('qa-a' + k).value.trim());
+    if(!q || a.some(x => !x)){ showSaveToast(false, '', 'Töltsd ki a kérdést és mind a 4 választ.'); return; }
+    if(new Set(a.map(x => x.toLowerCase())).size !== 4){ showSaveToast(false, '', 'A 4 válasz legyen különböző.'); return; }
+    QUIZ_CUSTOM.push({ id: 'q_' + Date.now().toString(36), q, a });
+    showSaveToast(await saveQuizCustom(), 'Kérdés hozzáadva ✓');
+    renderQuizAdmin();
+  };
 }
 
 /* init */
@@ -6682,6 +7090,7 @@ function renderPublicAll(){
   setupInstallButton();
   document.getElementById('lang-toggle').addEventListener('click', () => setLang(LANG === 'en' ? 'hu' : 'en'));
   observeReveal();
+  setupQuizLoader();
   const hadCache = loadPublicCache();
   if(hadCache){
     renderPublicAll();
