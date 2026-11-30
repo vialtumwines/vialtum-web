@@ -1,0 +1,11 @@
+.git
+.gitignore
+.assetsignore
+.DS_Store
+.claude
+wrangler.jsonc
+worker
+tervek
+social-kepek
+apps-script-code.gs
+*.md
