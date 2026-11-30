@@ -1129,6 +1129,22 @@
   .video-frame{ position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#000; }
   .video-frame.tall{ aspect-ratio:9/16; max-width:340px; margin:0 auto; }
   .video-frame iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .video-frame video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; }
+  .gallery-item img[data-zoom]{ cursor:zoom-in; }
+  .gallery-more-wrap{ text-align:center; margin:-20px 0 40px; }
+  .lightbox{ position:fixed; inset:0; z-index:100; background:rgba(12,8,8,.94); display:none; align-items:center; justify-content:center; }
+  .lightbox.open{ display:flex; }
+  .lightbox figure{ margin:0; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:56px 64px; box-sizing:border-box; }
+  .lightbox img{ max-width:100%; max-height:100%; object-fit:contain; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  .lightbox figcaption{ color:#eee; margin-top:10px; font-size:.95rem; text-align:center; }
+  .lightbox figcaption:empty{ display:none; }
+  .lightbox button{ position:absolute; background:rgba(255,255,255,.12); color:#fff; border:none; cursor:pointer; border-radius:50%; width:48px; height:48px; font-size:1.8rem; line-height:1; display:grid; place-items:center; }
+  .lightbox button:hover{ background:rgba(255,255,255,.25); }
+  .lightbox .lb-close{ top:12px; right:12px; font-size:1.3rem; }
+  .lightbox .lb-prev{ left:10px; top:50%; transform:translateY(-50%); }
+  .lightbox .lb-next{ right:10px; top:50%; transform:translateY(-50%); }
+  .lightbox .lb-count{ position:absolute; bottom:14px; left:0; right:0; text-align:center; color:#bbb; font-size:.85rem; }
+  @media (max-width:640px){ .lightbox figure{ padding:56px 8px; } .lightbox .lb-prev, .lightbox .lb-next{ top:auto; bottom:6px; transform:none; } }
   .gallery-item .play{ position:absolute; inset:0; display:grid; place-items:center; background:rgba(0,0,0,.18); border:none; cursor:pointer; color:#fff; font-size:2.4rem; }
   .gallery-item .play span{ width:64px; height:64px; border-radius:50%; background:rgba(109,26,42,.85); display:grid; place-items:center; padding-left:6px; font-size:1.6rem; }
   .gallery-item .illus-thumb{ width:100%; height:100%; display:grid; place-items:center; color:var(--accent); padding:20%; }
@@ -1428,6 +1444,7 @@
   <div class="gallery-grid" id="gallery-grid">
     <div class="loading">Galéria betöltése…</div>
   </div>
+  <div class="gallery-more-wrap"><button type="button" class="btn secondary" id="gallery-more" hidden></button></div>
 </div>
 
 <div class="wrap section" id="utalvany">
@@ -2113,19 +2130,78 @@ function wireStarPicker(host, groupId, onChange){
 }
 
 /* ---------- GALÉRIA (korábbi események képei) ---------- */
-const DEFAULT_GALLERY = [];
+// Alapgaléria: a repó /kepek mappájában lévő fotók és videók. Amíg az adminban
+// nincs saját galéria mentve (vagy üres), ez látszik; az admin Galéria fülén
+// ugyanúgy szerkeszthető/törölhető, mentés után a mentett lista érvényes.
+const DEFAULT_GALLERY = [
+  {"id":"kep01","url":"/kepek/galeria/g01.jpg","caption":""},
+  {"id":"kep02","url":"/kepek/galeria/g02.jpg","caption":""},
+  {"id":"kep03","url":"/kepek/galeria/g03.jpg","caption":""},
+  {"id":"vid01","url":"/kepek/video/v01.jpg","caption":"","video":{"type":"file","url":"/kepek/video/v01.mp4","poster":"/kepek/video/v01.jpg","tall":true}},
+  {"id":"kep04","url":"/kepek/galeria/g04.jpg","caption":""},
+  {"id":"kep05","url":"/kepek/galeria/g05.jpg","caption":""},
+  {"id":"kep06","url":"/kepek/galeria/g06.jpg","caption":""},
+  {"id":"kep07","url":"/kepek/galeria/g07.jpg","caption":""},
+  {"id":"kep08","url":"/kepek/galeria/g08.jpg","caption":""},
+  {"id":"kep09","url":"/kepek/galeria/g09.jpg","caption":""},
+  {"id":"vid02","url":"/kepek/video/v02.jpg","caption":"","video":{"type":"file","url":"/kepek/video/v02.mp4","poster":"/kepek/video/v02.jpg","tall":true}},
+  {"id":"kep10","url":"/kepek/galeria/g10.jpg","caption":""},
+  {"id":"kep11","url":"/kepek/galeria/g11.jpg","caption":""},
+  {"id":"kep12","url":"/kepek/galeria/g12.jpg","caption":""},
+  {"id":"kep13","url":"/kepek/galeria/g13.jpg","caption":""},
+  {"id":"kep14","url":"/kepek/galeria/g14.jpg","caption":""},
+  {"id":"kep15","url":"/kepek/galeria/g15.jpg","caption":""},
+  {"id":"vid03","url":"/kepek/video/v03.jpg","caption":"","video":{"type":"file","url":"/kepek/video/v03.mp4","poster":"/kepek/video/v03.jpg","tall":true}},
+  {"id":"kep16","url":"/kepek/galeria/g16.jpg","caption":""},
+  {"id":"kep17","url":"/kepek/galeria/g17.jpg","caption":""},
+  {"id":"kep18","url":"/kepek/galeria/g18.jpg","caption":""},
+  {"id":"kep19","url":"/kepek/galeria/g19.jpg","caption":""},
+  {"id":"kep20","url":"/kepek/galeria/g20.jpg","caption":""},
+  {"id":"kep21","url":"/kepek/galeria/g21.jpg","caption":""},
+  {"id":"vid04","url":"/kepek/video/v04.jpg","caption":"","video":{"type":"file","url":"/kepek/video/v04.mp4","poster":"/kepek/video/v04.jpg","tall":true}},
+  {"id":"kep22","url":"/kepek/galeria/g22.jpg","caption":""},
+  {"id":"kep23","url":"/kepek/galeria/g23.jpg","caption":""},
+  {"id":"kep24","url":"/kepek/galeria/g24.jpg","caption":""},
+  {"id":"kep25","url":"/kepek/galeria/g25.jpg","caption":""},
+  {"id":"kep26","url":"/kepek/galeria/g26.jpg","caption":""},
+  {"id":"kep27","url":"/kepek/galeria/g27.jpg","caption":""},
+  {"id":"vid05","url":"/kepek/video/v05.jpg","caption":"","video":{"type":"file","url":"/kepek/video/v05.mp4","poster":"/kepek/video/v05.jpg","tall":true}},
+  {"id":"kep28","url":"/kepek/galeria/g28.jpg","caption":""},
+  {"id":"kep29","url":"/kepek/galeria/g29.jpg","caption":""},
+  {"id":"kep30","url":"/kepek/galeria/g30.jpg","caption":""},
+  {"id":"kep31","url":"/kepek/galeria/g31.jpg","caption":""},
+  {"id":"kep32","url":"/kepek/galeria/g32.jpg","caption":""},
+  {"id":"kep33","url":"/kepek/galeria/g33.jpg","caption":""},
+  {"id":"vid06","url":"/kepek/video/v06.jpg","caption":"","video":{"type":"file","url":"/kepek/video/v06.mp4","poster":"/kepek/video/v06.jpg","tall":true}},
+  {"id":"kep34","url":"/kepek/galeria/g34.jpg","caption":""},
+  {"id":"kep35","url":"/kepek/galeria/g35.jpg","caption":""},
+  {"id":"kep36","url":"/kepek/galeria/g36.jpg","caption":""},
+  {"id":"kep37","url":"/kepek/galeria/g37.jpg","caption":""},
+  {"id":"kep38","url":"/kepek/galeria/g38.jpg","caption":""},
+  {"id":"kep39","url":"/kepek/galeria/g39.jpg","caption":""},
+  {"id":"vid07","url":"/kepek/video/v07.jpg","caption":"","video":{"type":"file","url":"/kepek/video/v07.mp4","poster":"/kepek/video/v07.jpg","tall":true}},
+  {"id":"kep40","url":"/kepek/galeria/g40.jpg","caption":""},
+  {"id":"kep41","url":"/kepek/galeria/g41.jpg","caption":""},
+  {"id":"kep42","url":"/kepek/galeria/g42.jpg","caption":""},
+  {"id":"kep43","url":"/kepek/galeria/g43.jpg","caption":""},
+  {"id":"kep44","url":"/kepek/galeria/g44.jpg","caption":""},
+  {"id":"kep45","url":"/kepek/galeria/g45.jpg","caption":""},
+  {"id":"vid08","url":"/kepek/video/v08.jpg","caption":"","video":{"type":"file","url":"/kepek/video/v08.mp4","poster":"/kepek/video/v08.jpg","tall":true}},
+  {"id":"kep46","url":"/kepek/galeria/g46.jpg","caption":""},
+  {"id":"kep47","url":"/kepek/galeria/g47.jpg","caption":""},
+  {"id":"kep48","url":"/kepek/galeria/g48.jpg","caption":""},
+  {"id":"kep49","url":"/kepek/galeria/g49.jpg","caption":""},
+  {"id":"vid09","url":"/kepek/video/v09.jpg","caption":"","video":{"type":"file","url":"/kepek/video/v09.mp4","poster":"/kepek/video/v09.jpg","tall":true}}
+];
 let GALLERY = [];
 
 async function loadGallery(){
   try{
     const res = await sheetsStorage.get('kostolo-galeria');
-    if(res && res.value){
-      GALLERY = JSON.parse(res.value);
-      return;
-    }
+    const saved = res && res.value ? JSON.parse(res.value) : null;
+    if(Array.isArray(saved) && saved.length){ GALLERY = saved; return; }
   }catch(e){ /* nincs még mentve */ }
-  GALLERY = DEFAULT_GALLERY;
-  await saveGallery();
+  GALLERY = DEFAULT_GALLERY.map(g => Object.assign({}, g));
 }
 
 async function saveGallery(){
@@ -2284,12 +2360,14 @@ function renderGalleryPublic(){
     host.innerHTML = `<div class="empty-note">${L('Hamarosan itt láthatók korábbi kóstolóink pillanatai.','Photos from our past tastings will appear here soon.')}</div>`;
     return;
   }
-  host.innerHTML = GALLERY.filter(g => g.url || g.video).map(g => {
+  const shown = GALLERY.filter(g => g.url || g.video);
+  const limit = GALLERY_EXPANDED ? shown.length : GALLERY_INITIAL;
+  host.innerHTML = shown.slice(0, limit).map(g => {
     const ev = g.eventId ? EVENTS.find(e => e.id === g.eventId) : null;
     const caption = g.caption || (ev ? `${eventTitle(ev)} · ${fmtDateY(ev.date)}` : '');
     return `
     <div class="gallery-item">
-      ${g.url ? `<img data-src="${g.url}" alt="${escHtml(caption)}" onerror="handleImgError(this)">` : `<div class="illus-thumb">${illus('glass')}</div>`}
+      ${g.url ? `<img data-src="${escHtml(g.url)}" alt="${escHtml(caption)}" onerror="handleImgError(this)" ${g.video ? '' : `data-zoom="${g.id}"`}>` : `<div class="illus-thumb">${illus('glass')}</div>`}
       ${g.video ? `<button class="play" data-play="${g.id}" aria-label="${L('Videó lejátszása','Play video')}"><span>▶</span></button>` : ''}
       ${ev ? `<button class="gallery-event-tag" data-photos="${ev.id}">${escHtml(ev.title.length > 28 ? ev.title.slice(0,27) + '…' : ev.title)}</button>` : ''}
       ${caption ? `<div class="gallery-caption">${escHtml(caption)}</div>` : ''}
@@ -2300,9 +2378,59 @@ function renderGalleryPublic(){
     const g = GALLERY.find(x => x.id === b.dataset.play);
     if(g && g.video) openVideoModal(g.video, g.caption);
   });
-  host.querySelectorAll('img[data-src]').forEach((img, i) => {
-    setTimeout(() => { img.src = img.dataset.src; }, i * 180);
+  host.querySelectorAll('img[data-zoom]').forEach(img => img.onclick = () => openLightbox(img.dataset.zoom));
+  lazyLoadImages(host);
+  const more = document.getElementById('gallery-more');
+  if(more){
+    more.hidden = shown.length <= limit;
+    more.textContent = L(`Továbbiak (${shown.length - limit})`, `Show more (${shown.length - limit})`);
+    more.onclick = () => { GALLERY_EXPANDED = true; renderGalleryPublic(); };
+  }
+}
+const GALLERY_INITIAL = 12;
+let GALLERY_EXPANDED = false;
+// Saját tárhelyről (/kepek/…) jövő képek: a böngésző maga tölti be, amikor
+// odagörgetnek (loading=lazy). Külső (pl. Drive) képek: kis késleltetéssel
+// egymás után, hogy a Google ne fogja vissza őket.
+function lazyLoadImages(root){
+  let ext = 0;
+  root.querySelectorAll('img[data-src]').forEach(img => {
+    const u = img.dataset.src;
+    if(u.startsWith('/')){ img.loading = 'lazy'; img.src = u; }
+    else { setTimeout(() => { img.src = u; }, (ext++) * 180); }
   });
+}
+// Nagyító a galéria képeihez (lapozás nyíllal, billentyűvel, húzással)
+function openLightbox(id){
+  const list = GALLERY.filter(g => g.url && !g.video);
+  let i = Math.max(0, list.findIndex(g => g.id === id));
+  let box = document.getElementById('lightbox');
+  if(!box){
+    box = document.createElement('div');
+    box.id = 'lightbox'; box.className = 'lightbox';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.innerHTML = `<button class="lb-close" aria-label="${L('Bezár','Close')}">✕</button><button class="lb-prev" aria-label="${L('Előző','Previous')}">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-next" aria-label="${L('Következő','Next')}">›</button><div class="lb-count"></div>`;
+    document.body.appendChild(box);
+  }
+  const img = box.querySelector('img'), cap = box.querySelector('figcaption'), cnt = box.querySelector('.lb-count');
+  const show = () => {
+    const g = list[i]; img.src = g.url; img.alt = g.caption || '';
+    cap.textContent = g.caption || ''; cnt.textContent = `${i + 1} / ${list.length}`;
+    [list[i + 1], list[i - 1]].forEach(n => { if(n){ const p = new Image(); p.src = n.url; } });
+  };
+  const go = d => { i = (i + d + list.length) % list.length; show(); };
+  const close = () => { box.classList.remove('open'); document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  const onKey = e => { if(e.key === 'Escape') close(); else if(e.key === 'ArrowRight') go(1); else if(e.key === 'ArrowLeft') go(-1); };
+  box.querySelector('.lb-close').onclick = close;
+  box.querySelector('.lb-prev').onclick = e => { e.stopPropagation(); go(-1); };
+  box.querySelector('.lb-next').onclick = e => { e.stopPropagation(); go(1); };
+  box.onclick = e => { if(e.target === box || e.target.tagName === 'FIGURE') close(); };
+  let x0 = null;
+  box.ontouchstart = e => { x0 = e.touches[0].clientX; };
+  box.ontouchend = e => { if(x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if(Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); x0 = null; };
+  document.addEventListener('keydown', onKey);
+  document.body.style.overflow = 'hidden';
+  show(); box.classList.add('open');
 }
 
 // Az admin jelszó mostantól NEM a kódban van, hanem az Apps Script projekt
@@ -2771,9 +2899,7 @@ function openEventPhotosModal(eventId){
   document.getElementById('overlay').classList.add('open');
   document.getElementById('close-modal').onclick = closeModal;
   document.getElementById('cancel-modal').onclick = closeModal;
-  modal.querySelectorAll('img[data-src]').forEach((img, i) => {
-    setTimeout(() => { img.src = img.dataset.src; }, i * 180);
-  });
+  lazyLoadImages(modal);
 }
 
 /* ---------- ÉRDEKLŐDŐK / VÁRÓLISTA ---------- */
@@ -3533,6 +3659,9 @@ function openBookingModal(eventRef){
 
 function closeModal(){
   document.getElementById('overlay').classList.remove('open');
+  // a bezárt ablakban lévő videó ne szóljon tovább
+  document.querySelectorAll('#modal-content video').forEach(v => v.pause());
+  document.querySelectorAll('#modal-content .video-frame iframe').forEach(f => f.remove());
 }
 
 // Segédfüggvények a fülön belüli "Mentve ✓" span-ekhez (más UI elem, mint a
@@ -5707,6 +5836,7 @@ function parseVideo(url){
   if((m = url.match(/tiktok\.com\/@[\w.-]+\/video\/(\d+)/))) return { type:'tiktok', id:m[1], url };
   if((m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/))) return { type:'drive', id:m[1], url };
   if(/facebook\.com\/.+\/videos\/|fb\.watch\/|facebook\.com\/reel\//.test(url)) return { type:'facebook', id:'', url };
+  if(/^(\/|https:\/\/)\S+\.(mp4|webm|m4v)(\?.*)?$/i.test(url)) return { type:'file', id:'', url };
   return null;
 }
 function videoSrc(v, bg){
@@ -5724,20 +5854,24 @@ function videoThumb(v){
   if(!v) return '';
   if(v.type === 'youtube') return `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
   if(v.type === 'drive') return `https://drive.google.com/thumbnail?id=${v.id}&sz=w1000`;
+  if(v.type === 'file') return v.poster || '';
   return '';
 }
 function videoEmbedHTML(v){
-  const tall = v.type === 'tiktok' || v.type === 'instagram';
+  if(v.type === 'file') return `<div class="video-frame ${v.tall ? 'tall' : ''}"><video controls playsinline preload="metadata" ${v.poster ? `poster="${escHtml(v.poster)}"` : ''} src="${escHtml(v.url)}"></video></div>`;
+  const tall = v.type === 'tiktok' || v.type === 'instagram' || !!v.tall;
   return `<div class="video-frame ${tall ? 'tall' : ''}"><iframe src="${escHtml(videoSrc(v))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" title="${L('Videó','Video')}"></iframe></div>`;
 }
 function openVideoModal(v, caption){
   const modal = document.getElementById('modal-content');
-  modal.style.maxWidth = (v.type === 'tiktok' || v.type === 'instagram') ? '420px' : '860px';
+  modal.style.maxWidth = (v.type === 'tiktok' || v.type === 'instagram' || v.tall) ? '420px' : '860px';
   modal.innerHTML = `<button class="close-x" id="close-modal" aria-label="${L('Bezár','Close')}">✕</button>
     ${caption ? `<h2 style="font-size:1.3rem; margin-right:40px;">${escHtml(caption)}</h2>` : ''}
     <div style="margin-top:${caption ? 10 : 30}px;">${videoEmbedHTML(v)}</div>`;
   document.getElementById('overlay').classList.add('open');
   document.getElementById('close-modal').onclick = () => { modal.innerHTML = ''; closeModal(); };
+  const vid = modal.querySelector('video');
+  if(vid){ vid.play().catch(() => {}); }
 }
 async function uploadVideoFile(file){
   const MAX = 25 * 1024 * 1024;
@@ -5823,14 +5957,18 @@ function openImagePicker(currentUrl, onPick, title){
 }
 
 /* --- fejléc háttere, Rólunk videó --- */
+// Alap fejléckép, amíg szerkesztő módban nem választanak mást (ha ott
+// kifejezetten törlik, üres marad).
+const DEFAULT_HERO_IMAGE = '/kepek/fejlec.jpg';
 function renderHeroMedia(){
   const host = document.getElementById('hero-bg');
   if(!host) return;
-  const h = CONTENT.media.hero || {};
+  const h = Object.assign({ image: DEFAULT_HERO_IMAGE }, CONTENT.media.hero || {});
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let html = '';
   if(h.video && !reduce){
     if(h.video.type === 'drive') html = `<video autoplay muted loop playsinline ${h.image ? `poster="${escHtml(h.image)}"` : ''} src="https://drive.google.com/uc?export=download&id=${escHtml(h.video.id)}"></video>`;
+    else if(h.video.type === 'file') html = `<video autoplay muted loop playsinline ${h.image ? `poster="${escHtml(h.image)}"` : ''} src="${escHtml(h.video.url)}"></video>`;
     else if(h.video.type === 'youtube' || h.video.type === 'vimeo') html = `<iframe src="${escHtml(videoSrc(h.video, true))}" allow="autoplay; encrypted-media" tabindex="-1" title=""></iframe>`;
   }
   if(!html && h.image) html = `<img src="${escHtml(h.image)}" alt="">`;
@@ -6471,7 +6609,7 @@ function loadPublicCache(){
     if(Date.now() - c.at > 1000*60*60*24*30) return false; // 30 napnál régebbit nem mutatunk
     EVENTS = c.events; PACKAGES = c.packages || []; EXTRAS = c.extras || []; bookings = c.bookings || [];
     ABOUT_TEXT = c.about || ''; ABOUT_IMAGE_URL = c.aboutImage || ''; TESTIMONIALS = c.testimonials || [];
-    GALLERY = c.gallery || []; if(c.privateHours) PRIVATE_HOURS = c.privateHours; WINES = c.wines || []; ABOUT_TEXT_EN = c.aboutEn || ''; if(c.content) CONTENT = normalizeContent(c.content);
+    GALLERY = (c.gallery && c.gallery.length) ? c.gallery : DEFAULT_GALLERY.map(g => Object.assign({}, g)); if(c.privateHours) PRIVATE_HOURS = c.privateHours; WINES = c.wines || []; ABOUT_TEXT_EN = c.aboutEn || ''; if(c.content) CONTENT = normalizeContent(c.content);
     return true;
   }catch(e){ return false; }
 }
