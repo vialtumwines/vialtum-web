@@ -1129,6 +1129,13 @@
   .video-frame{ position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#000; }
   .video-frame.tall{ aspect-ratio:9/16; max-width:340px; margin:0 auto; }
   .video-frame iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .google-rating{ display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 22px; padding:8px 16px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--cream); text-decoration:none; font-size:.95rem; }
+  .google-rating:hover{ border-color:var(--gold); }
+  .google-rating .gr-g{ width:24px; height:24px; border-radius:50%; background:#fff; color:#4285F4; font-weight:700; display:grid; place-items:center; font-family:Arial, sans-serif; font-size:.95rem; box-shadow:0 0 0 1px rgba(0,0,0,.08); }
+  .google-rating .gr-score{ font-weight:700; font-size:1.05rem; }
+  .google-rating .gr-stars{ color:#E8A317; letter-spacing:1px; }
+  .google-rating .gr-count{ color:var(--cream-dim); }
+  .testimonial-source{ opacity:.7; font-weight:400; }
   .video-frame video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; }
   .gallery-item img[data-zoom]{ cursor:zoom-in; }
   .gallery-more-wrap{ text-align:center; margin:-20px 0 40px; }
@@ -1430,6 +1437,7 @@
 <div class="wrap section" id="velemenyek">
   <div class="eyebrow">Vendégeink mondták</div>
   <h2>Rólunk mondták</h2>
+  <a class="google-rating" id="google-rating" target="_blank" rel="noopener"></a>
   <div class="testimonial-grid" id="testimonials-grid">
     <div class="loading">Vélemények betöltése…</div>
   </div>
@@ -2059,7 +2067,19 @@ async function saveAboutImage(){
 }
 
 /* ---------- RÓLUNK MONDTÁK (vélemények) ---------- */
-const DEFAULT_TESTIMONIALS = [];
+// Külső (pl. Google) értékelések: mindig megjelennek az adminban jóváhagyott
+// vendégvélemények mellett. quote = eredeti szöveg, quoteHu/quoteEn = fordítás.
+const DEFAULT_TESTIMONIALS = [
+  {
+    id: 'google-markus-makinen',
+    author: 'Markus Mäkinen',
+    source: 'Google',
+    lang: 'en',
+    ratings: { kiszolgalas:5, szinvonal:5, elmeny:5, borok:5, helyszin:5 },
+    quote: 'We had the most wonderful evening enjoying a wine tasting and dinner. Everything was absolutely perfect, from the delicious food to the excellent selection of wines. The team also took all of our allergies and dietary requirements into consideration perfectly, which made the evening completely stress-free and enjoyable for everyone. We were a large group of 18 people, and the space accommodated us extremely well. The atmosphere was lovely, the service was fantastic, and the whole experience felt truly special. It was an unforgettable evening that I will cherish and remember for a very long time. Thank you for making our night so memorable — I couldn’t recommend this experience highly enough!',
+    quoteHu: 'Csodálatos estét töltöttünk egy borkóstolóval és vacsorával. Minden tökéletes volt, a finom ételektől a kiváló borválasztékig. A csapat minden allergiánkra és étrendi igényünkre tökéletesen odafigyelt, így az este mindenki számára teljesen gondtalan és élvezetes volt. 18 fős nagy társaság voltunk, és a hely remekül befogadott minket. A hangulat kedves volt, a kiszolgálás fantasztikus, és az egész élmény igazán különlegesnek hatott. Felejthetetlen este volt, amelyre még nagyon sokáig szívesen fogok emlékezni. Köszönjük, hogy ilyen emlékezetessé tettétek az estét — nem tudom eléggé ajánlani ezt az élményt!'
+  }
+];
 let TESTIMONIALS = [];
 
 async function loadTestimonials(){
@@ -2070,8 +2090,7 @@ async function loadTestimonials(){
       return;
     }
   }catch(e){ /* nincs még mentve */ }
-  TESTIMONIALS = DEFAULT_TESTIMONIALS;
-  await saveTestimonials();
+  TESTIMONIALS = [];
 }
 
 async function saveTestimonials(){
@@ -2248,10 +2267,35 @@ function renderAboutPublic(){
   }
 }
 
+// Google-értékelések összesítője (kézzel frissítendő, ha változik)
+const GOOGLE_RATING = {
+  score: 5.0,
+  count: 12,
+  url: 'https://www.google.com/maps/place/VIALTUM+PINCE/@46.814408,18.9194054,17z/data=!4m8!3m7!1s0x47423f00458ed37f:0x688c56fc0382d096!8m2!3d46.814408!4d18.9219803!9m1!1b1!16s%2Fg%2F11ynlhp0fh'
+};
+function renderGoogleRating(){
+  const a = document.getElementById('google-rating');
+  if(!a) return;
+  if(!GOOGLE_RATING.count){ a.hidden = true; return; }
+  a.href = GOOGLE_RATING.url;
+  const score = GOOGLE_RATING.score.toFixed(1).replace('.', LANG === 'en' ? '.' : ',');
+  a.innerHTML = `<span class="gr-g" aria-hidden="true">G</span><span class="gr-score">${score}</span><span class="gr-stars" aria-hidden="true">★★★★★</span><span class="gr-count">${L(`${GOOGLE_RATING.count} Google-értékelés`, `${GOOGLE_RATING.count} Google reviews`)} →</span>`;
+  a.setAttribute('aria-label', L(`${score} csillag, ${GOOGLE_RATING.count} Google-értékelés — megnyitás a Google-on`, `${score} stars, ${GOOGLE_RATING.count} Google reviews — open on Google`));
+}
+function testimonialText(t){
+  const want = LANG === 'en' ? 'en' : 'hu';
+  if(!t.lang || t.lang === want) return t.quote || '';
+  return (want === 'hu' ? t.quoteHu : t.quoteEn) || t.quote || '';
+}
+function testimonialTranslated(t){
+  const want = LANG === 'en' ? 'en' : 'hu';
+  return !!(t.lang && t.lang !== want && (want === 'hu' ? t.quoteHu : t.quoteEn));
+}
 function renderTestimonialsPublic(){
+  renderGoogleRating();
   const host = document.getElementById('testimonials-grid');
   if(!host) return;
-  const approved = TESTIMONIALS.filter(isApprovedTestimonial);
+  const approved = [...DEFAULT_TESTIMONIALS, ...TESTIMONIALS.filter(isApprovedTestimonial)];
   if(!approved.length){
     host.innerHTML = `<div class="empty-note">${L('Hamarosan itt olvashatók vendégeink visszajelzései.','Guest reviews will appear here soon.')}</div>`;
     return;
@@ -2260,8 +2304,8 @@ function renderTestimonialsPublic(){
     <div class="testimonial-card">
       <div class="quote-mark">”</div>
       ${ratingStarsDisplay(avgRating(t.ratings))}
-      <p>${(t.quote||'').replace(/</g,'&lt;')}</p>
-      <div class="testimonial-author">${t.anonymous ? L('Anonim vendég','Anonymous guest') : (t.author||'').replace(/</g,'&lt;')}</div>
+      <p>${testimonialText(t).replace(/</g,'&lt;')}</p>
+      <div class="testimonial-author">${t.anonymous ? L('Anonim vendég','Anonymous guest') : (t.author||'').replace(/</g,'&lt;')}${t.source ? `<span class="testimonial-source"> · ${L(`${t.source}-értékelés`, `${t.source} review`)}${testimonialTranslated(t) ? L(', fordítás',' (translated)') : ''}</span>` : ''}</div>
     </div>
   `).join('');
 }
