@@ -186,6 +186,32 @@ export default {
       return htmlResponse(injectMeta(html, { jsonLd: upcoming.map(e => eventJsonLd(e, data.taken[e.id])) }));
     }
 
+    // Videók: részleges letöltés (Range) támogatása — az iPhone Safari enélkül
+    // nem játssza le a videót. A statikus kiszolgáló a teljes fájlt adja, ebből
+    // vágjuk ki a kért darabot.
+    if(path.startsWith('/kepek/video/') && /\.mp4$/i.test(path)){
+      const res = await env.ASSETS.fetch(new Request(url.toString(), { method: 'GET' }));
+      if(!res.ok) return res;
+      const headers = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=604800' };
+      const range = request.headers.get('range');
+      const m = range && /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+      if(!m || request.method === 'HEAD'){
+        if(request.method === 'HEAD'){ headers['content-length'] = res.headers.get('content-length') || ''; return new Response(null, { status: 200, headers }); }
+        return new Response(res.body, { status: 200, headers });
+      }
+      const buf = await res.arrayBuffer();
+      const size = buf.byteLength;
+      let start, end;
+      if(m[1] === ''){ const n = Number(m[2]); start = Math.max(0, size - n); end = size - 1; }
+      else { start = Number(m[1]); end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1); }
+      if(!(start <= end) || start >= size){
+        return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}`, 'accept-ranges': 'bytes' } });
+      }
+      headers['content-range'] = `bytes ${start}-${end}/${size}`;
+      headers['content-length'] = String(end - start + 1);
+      return new Response(buf.slice(start, end + 1), { status: 206, headers });
+    }
+
     return env.ASSETS.fetch(request);
   }
 };

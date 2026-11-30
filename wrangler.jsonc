@@ -1,7 +1,8 @@
 // Cloudflare Workers beállítás a vialtumwines.hu-hoz.
 // A statikus fájlokat (index.html, képek, ikonok) a Cloudflare adja ki;
 // a felsorolt címeken előbb a worker/index.js fut (kóstoló-aloldalak,
-// Google esemény-adatok, webhelytérkép, naptár-feliratkozás).
+// Google esemény-adatok, webhelytérkép, naptár-feliratkozás, videók darabolt
+// letöltése az iPhone-okhoz).
 {
   "name": "vialtum-web",
   "main": "worker/index.js",
@@ -9,7 +10,7 @@
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/index.html", "/kostolo/*", "/sitemap.xml", "/robots.txt", "/naptar.ics"]
+    "run_worker_first": ["/", "/index.html", "/kostolo/*", "/sitemap.xml", "/robots.txt", "/naptar.ics", "/kepek/video/*"]
   },
   "observability": { "enabled": true }
 }
