@@ -1139,6 +1139,27 @@
   .quiz-wrap{ display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:40px; }
   @media (max-width:760px){ .quiz-wrap{ grid-template-columns:1fr; } }
   .quiz-card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  /* oldalt felugró kvíz-ajánló (5 mp után eltűnik, kattintásra a kvízhez visz) */
+  .quiz-pop{ position:fixed; right:18px; bottom:24px; z-index:60; width:min(330px, calc(100vw - 24px)); display:flex; gap:12px; align-items:center;
+    background:var(--panel); color:var(--cream); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:14px;
+    padding:14px 40px 16px 14px; box-shadow:0 18px 40px -12px var(--shadow); cursor:pointer; overflow:hidden; text-align:left; font:inherit;
+    transform:translateX(calc(100% + 40px)); opacity:0; transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+  .quiz-pop.show{ transform:none; opacity:1; }
+  .quiz-pop:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .quiz-pop .qpop-ico{ font-size:2rem; line-height:1; flex-shrink:0; }
+  .quiz-pop .qpop-title{ font-weight:600; font-size:1rem; margin-bottom:2px; }
+  .quiz-pop .qpop-text{ font-size:.86rem; color:var(--cream-dim); line-height:1.4; }
+  .quiz-pop .qpop-go{ display:inline-block; margin-top:6px; font-size:.86rem; font-weight:600; color:var(--accent); }
+  .quiz-pop .qpop-x{ position:absolute; top:6px; right:6px; width:30px; height:30px; border:0; background:none; color:var(--cream-dim); font-size:1rem; cursor:pointer; border-radius:50%; }
+  .quiz-pop .qpop-x:hover{ color:var(--cream); background:var(--panel-alt); }
+  .quiz-pop .qpop-bar{ position:absolute; left:0; bottom:0; height:3px; width:100%; background:var(--accent); opacity:.55; transform-origin:left; }
+  .quiz-pop.show .qpop-bar{ animation:qpopBar 5s linear forwards; }
+  .quiz-pop.paused .qpop-bar{ animation-play-state:paused; }
+  @keyframes qpopBar{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
+  @media (max-width: 760px){ .quiz-pop{ right:12px; bottom:calc(92px + env(safe-area-inset-bottom)); } }
+  @media (prefers-reduced-motion: reduce){ .quiz-pop{ transition:opacity .2s ease; transform:none; } }
+  .quiz-flash{ animation:quizFlash 1.6s ease; }
+  @keyframes quizFlash{ 0%,100%{ box-shadow:0 0 0 0 transparent; } 30%{ box-shadow:0 0 0 4px var(--accent); } }
   .quiz-lead{ margin:0 0 16px; color:var(--cream); line-height:1.6; }
   .quiz-prize{ display:flex; gap:12px; align-items:center; background:var(--panel-alt); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
   .quiz-prize .qp-ico{ font-size:1.8rem; }
@@ -1765,12 +1786,12 @@
       <div><span class="k">E-mail</span>vialtumwines@gmail.com</div>
     </div>
     <h3>2. A játék</h3>
-    <p>A „Napi borkvíz” a vialtumwines.hu weboldalon elérhető ingyenes tudáspróba (nem szerencsejáték). Naponta 5 új, feleletválasztós kérdés jelenik meg a borok világából; egy e-mail címmel naponta egyszer lehet játszani. A részvétel nem függ vásárlástól.</p>
+    <p>A „Napi borkvíz” a vialtumwines.hu weboldalon elérhető ingyenes tudáspróba (nem szerencsejáték). Naponta 10 új, feleletválasztós kérdés jelenik meg a borok világából, könnyebbektől a nehezebbek felé haladva; egy e-mail címmel naponta egyszer lehet játszani. A részvétel nem függ vásárlástól.</p>
     <h3>3. Ki vehet részt?</h3>
     <p>Minden <strong>18. életévét betöltött</strong> természetes személy, aki érvényes e-mail címmel és egy becenévvel regisztrál. Egy személy csak egy e-mail címmel játszhat. A Szervező, valamint közeli hozzátartozói és munkatársai nyereményre nem jogosultak.</p>
     <h3>4. Pontozás és ranglista</h3>
     <ul>
-      <li>Minden helyes válasz 10 pontot ér (naponta legfeljebb 50 pont).</li>
+      <li>Minden helyes válasz 10 pontot ér (naponta legfeljebb 100 pont).</li>
       <li>A játékhét hétfő 0:00-tól vasárnap 23:59-ig tart (magyar idő szerint); a heti pontszám a hét napi pontszámainak összege.</li>
       <li>Pontegyenlőség esetén az nyer, aki a héten összesen rövidebb idő alatt válaszolt; további egyezés esetén a Szervező sorsol.</li>
       <li>A ranglistán kizárólag a becenév és a pontszám jelenik meg. Sértő, megtévesztő vagy más személy nevét használó becenevet a Szervező törölhet.</li>
@@ -4328,7 +4349,7 @@ function renderAdmin(){
       <div id="quotes-editor"></div>`,
     hirlevel: `<h3 style="margin-top:0;">Hírlevél</h3><div id="newsletter-editor"></div>`,
     kviz: `<h3 style="margin-top:0;">Napi borkvíz</h3>
-      <div class="sub" style="color:var(--cream-dim); font-size:0.9rem; margin-bottom:14px; line-height:1.5;">Naponta 5 kérdés, email-címenként egy játék. A heti (hétfő–vasárnap) ranglista első helyezettje nyer. Hétfő reggel 9 körül a rendszer automatikusan emailt küld nektek a nyertesről (email-címmel), a nyertesnek pedig gratuláló levelet.</div>
+      <div class="sub" style="color:var(--cream-dim); font-size:0.9rem; margin-bottom:14px; line-height:1.5;">Naponta 10 kérdés (5 könnyű, 3 közepes, 2 nehéz), email-címenként egy játék. A heti (hétfő–vasárnap) ranglista első helyezettje nyer. Hétfő reggel 9 körül a rendszer automatikusan emailt küld nektek a nyertesről (email-címmel), a nyertesnek pedig gratuláló levelet.</div>
       <div id="quiz-admin"><div class="loading">Betöltés…</div></div>`,
     borok: `<h3 style="margin-top:0;">Boraink</h3>
       <div class="sub" style="color:var(--cream-dim); font-size:0.9rem; margin-bottom:14px; line-height:1.5;">Az itt felvitt borok a főoldal „Boraink” részében jelennek meg (amíg nincs egy bor sem, a rész nem látszik). A vendégek az „Érdeklődöm” gombbal írhatnak egy-egy borról.</div>
@@ -5785,7 +5806,7 @@ const LEGAL_EN = {
   jatekszabalyzat: `<div class="eyebrow">Legal</div><h2>Daily wine quiz — rules (English summary)</h2><div class="legal-doc">
     <p class="legal-notice-box">This is an English summary for convenience. The binding version is the Hungarian “Játékszabályzat”. <a href="#" data-legal-hu="jatekszabalyzat">Show the Hungarian text</a></p>
     <h3>Organiser</h3><p>Gallai Adrián Márk E.V., 7020 Dunaföldvár, Mély út 10., Hungary · vialtumwines@gmail.com</p>
-    <h3>The game</h3><p>A free knowledge quiz (not gambling): 5 new multiple-choice questions every day (in Hungarian). One play per email address per day. No purchase necessary. Open to adults aged 18 or over; the organiser’s family and staff cannot win.</p>
+    <h3>The game</h3><p>A free knowledge quiz (not gambling): 10 new multiple-choice questions every day (in Hungarian), from easier to harder. One play per email address per day. No purchase necessary. Open to adults aged 18 or over; the organiser’s family and staff cannot win.</p>
     <h3>Scoring</h3><p>10 points per correct answer. The quiz week runs Monday 0:00 to Sunday 23:59 (Hungarian time); weekly points are the sum of daily points. Ties are decided by the shorter total answer time, then by draw. Only nicknames are shown on the leaderboard; offensive or misleading nicknames may be removed.</p>
     <h3>Prize</h3><p>The weekly prize is announced in the quiz section (e.g. gift voucher, discount, tasting place or a bottle of wine; otherwise a surprise prize). Not exchangeable for cash. Alcoholic prizes can only be collected in person at the cellar with proof of age. Any tax on the prize is borne by the organiser.</p>
     <h3>Winner</h3><p>The winner is notified by email on the following Monday and their nickname is published. If they do not respond within 14 days or are not eligible, the prize passes to the runner-up. Using multiple email addresses or automated tools leads to exclusion.</p>
@@ -6779,7 +6800,7 @@ function renderPublicAll(){
 }
 
 /* =====================================================================
-   NAPI BORKVÍZ — naponta 5 kérdés, heti ranglista, heti nyertes.
+   NAPI BORKVÍZ — naponta 10 kérdés (5 könnyű, 3 közepes, 2 nehéz), heti ranglista, heti nyertes.
    A kérdéseket és a helyes válaszokat csak az Apps Script ismeri
    (quiz-start / quiz-submit); a böngésző a becenevet és az emailt
    jegyzi meg (vp-quiz), hogy ne kelljen minden nap újra beírni.
@@ -6787,6 +6808,7 @@ function renderPublicAll(){
 let QUIZ_INFO = null;
 let QUIZ_LOADING = false;
 const QUIZ_LS = 'vp-quiz';
+const quizPerDay = () => (QUIZ_INFO && QUIZ_INFO.perDay) || 10;
 function quizLocal(){ try{ return JSON.parse(localStorage.getItem(QUIZ_LS) || '{}') || {}; }catch(e){ return {}; } }
 function quizSaveLocal(o){ try{ localStorage.setItem(QUIZ_LS, JSON.stringify(Object.assign(quizLocal(), o))); }catch(e){} }
 function quizAddDays(ds, n){ const d = new Date(ds + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -6802,15 +6824,83 @@ function quizWeekRange(ds){ const d = new Date(ds + 'T12:00:00Z'); const mon = q
 function quizRangeText(r){ return r ? `${fmtDate(r[0])} – ${fmtDate(r[1])}` : ''; }
 
 async function loadQuizBoard(){
-  if(QUIZ_LOADING) return;
-  QUIZ_LOADING = true;
-  try{
-    const r = await adminApiCall('quiz-board', {});
-    // ha a háttérrendszer (Apps Script) még nem ismeri a kvízt, a rész rejtve marad
-    QUIZ_INFO = (r && r.ok) ? r : { enabled: false };
-  }catch(e){ if(!QUIZ_INFO) QUIZ_INFO = { enabled: false }; }
-  QUIZ_LOADING = false;
-  renderQuizSection();
+  if(QUIZ_LOADING) return QUIZ_LOADING; // már folyik a betöltés: megvárjuk ugyanazt
+  QUIZ_LOADING = (async () => {
+    try{
+      const r = await adminApiCall('quiz-board', {});
+      // ha a háttérrendszer (Apps Script) még nem ismeri a kvízt, a rész rejtve marad
+      QUIZ_INFO = (r && r.ok) ? r : { enabled: false };
+    }catch(e){ if(!QUIZ_INFO) QUIZ_INFO = { enabled: false }; }
+    renderQuizSection();
+  })();
+  try{ await QUIZ_LOADING; } finally { QUIZ_LOADING = false; }
+}
+
+/* Oldalt felugró kvíz-ajánló: pár másodperccel a betöltés után jön elő,
+   5 mp múlva magától eltűnik (amíg rajta az egér, megáll), kattintásra a
+   kvízhez görget. Látogatásonként (böngészőfülenként) egyszer, és csak ha a
+   kvíz be van kapcsolva, és a látogató ma még nem játszott. */
+const QUIZ_POP_KEY = 'vp-quiz-pop';
+function setupQuizPopup(){
+  try{ if(sessionStorage.getItem(QUIZ_POP_KEY)) return; }catch(e){}
+  setTimeout(async () => {
+    try{
+      if(!QUIZ_INFO) await loadQuizBoard();
+      if(!QUIZ_INFO || QUIZ_INFO.enabled === false) return;
+      if(quizLocal().lastDay === QUIZ_INFO.day) return;            // ma már játszott
+      if(EDIT_MODE || adminOpen) return;                            // szerkesztés / admin közben ne zavarjon
+      const ov = document.getElementById('overlay');
+      if(ov && ov.classList.contains('open')) return;               // épp egy ablak van nyitva
+      const sec = document.getElementById('kviz');
+      if(!sec || sec.classList.contains('quiz-off')) return;
+      const r = sec.getBoundingClientRect();
+      if(r.top < innerHeight && r.bottom > 0) return;               // a kvíz már látszik
+      showQuizPopup();
+    }catch(e){ /* a felugró ablak nem kritikus */ }
+  }, 3500);
+}
+function showQuizPopup(){
+  if(document.getElementById('quiz-pop')) return;
+  try{ sessionStorage.setItem(QUIZ_POP_KEY, '1'); }catch(e){}
+  const prize = QUIZ_INFO && QUIZ_INFO.prize;
+  const pop = document.createElement('div');
+  pop.id = 'quiz-pop';
+  pop.className = 'quiz-pop';
+  pop.setAttribute('role', 'button');
+  pop.setAttribute('tabindex', '0');
+  pop.setAttribute('aria-label', L('Napi borkvíz – ugrás a kvízhez','Daily wine quiz – go to the quiz'));
+  pop.innerHTML = `
+    <span class="qpop-ico" aria-hidden="true">🍷</span>
+    <span>
+      <span class="qpop-title" style="display:block;">${L('Napi borkvíz','Daily wine quiz')}</span>
+      <span class="qpop-text" style="display:block;">${L(`${quizPerDay()} kérdés a borok világából — gyűjts pontot, és nyerd meg a heti nyereményt`,`${quizPerDay()} wine questions a day — collect points and win this week’s prize`)}${prize ? `: <b>${escHtml(prize)}</b>` : '!'}</span>
+      <span class="qpop-go">${L('Játszom →','Play now →')}</span>
+    </span>
+    <button type="button" class="qpop-x" aria-label="${L('Bezár','Close')}">✕</button>
+    <span class="qpop-bar" aria-hidden="true"></span>`;
+  document.body.appendChild(pop);
+  let timer = null, left = 5000, started = 0;
+  const hide = () => {
+    clearTimeout(timer);
+    pop.classList.remove('show');
+    setTimeout(() => pop.remove(), 500);
+  };
+  const run = () => { started = Date.now(); clearTimeout(timer); timer = setTimeout(hide, left); pop.classList.remove('paused'); };
+  const pause = () => { clearTimeout(timer); left = Math.max(800, left - (Date.now() - started)); pop.classList.add('paused'); };
+  const go = () => {
+    hide();
+    const sec = document.getElementById('kviz');
+    if(!sec) return;
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const box = document.getElementById('quiz-box');
+    if(box){ box.classList.remove('quiz-flash'); void box.offsetWidth; setTimeout(() => box.classList.add('quiz-flash'), 500); }
+  };
+  pop.addEventListener('click', (e) => { if(e.target.closest('.qpop-x')){ e.stopPropagation(); hide(); return; } go(); });
+  pop.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } else if(e.key === 'Escape') hide(); });
+  pop.addEventListener('mouseenter', pause);
+  pop.addEventListener('mouseleave', run);
+  void pop.offsetWidth; // a kiinduló (kitolt) állapot rögzítése, hogy a beúszás animálódjon
+  setTimeout(() => { pop.classList.add('show'); run(); }, 30);
 }
 function setupQuizLoader(){
   const sec = document.getElementById('kviz');
@@ -6840,12 +6930,12 @@ function renderQuizSection(){
   const board = QUIZ_INFO.board || [];
   host.innerHTML = `
     <div class="quiz-card quiz-intro">
-      <p class="quiz-lead">${L('Minden nap 5 új kérdés a borok világából. Gyűjts pontot egész héten — vasárnap éjfélkor a ranglista első helyezettje nyer!','5 new wine questions every day. Collect points all week — the top of the leaderboard at Sunday midnight wins!')}</p>
+      <p class="quiz-lead">${L(`Minden nap ${quizPerDay()} új kérdés a borok világából, könnyűtől a nehezebbig. Gyűjts pontot egész héten — vasárnap éjfélkor a ranglista első helyezettje nyer!`,`${quizPerDay()} new wine questions every day, from easy to tricky. Collect points all week — the top of the leaderboard at Sunday midnight wins!`)}</p>
       <div class="quiz-prize"><span class="qp-ico" aria-hidden="true">🎁</span><div><div class="qp-lab">${L('E heti nyeremény','This week’s prize')}</div><div class="qp-val">${escHtml(QUIZ_INFO.prize || L('Meglepetés nyeremény','Surprise prize'))}</div></div></div>
       <div class="quiz-meta">${L('Játékhét','Quiz week')}: ${quizRangeText(QUIZ_INFO.weekRange)} · ${QUIZ_INFO.players} ${L('játékos','players')}</div>
       ${playedToday
         ? `<div class="quiz-done">✓ ${L(`Ma már játszottál: ${loc.lastResult.points} pont. Holnap új kérdések várnak!`, `You played today: ${loc.lastResult.points} points. New questions tomorrow!`)}</div>`
-        : `<button class="btn" id="quiz-play" type="button">${L('Mai kvíz indítása','Start today’s quiz')} <span class="quiz-btn-sub">· 5 ${L('kérdés','questions')}</span></button>`}
+        : `<button class="btn" id="quiz-play" type="button">${L('Mai kvíz indítása','Start today’s quiz')} <span class="quiz-btn-sub">· ${quizPerDay()} ${L('kérdés','questions')}</span></button>`}
       ${LANG === 'en' ? '<div class="quiz-note">The questions are in Hungarian.</div>' : ''}
       <div class="quiz-note">18+ · <a href="#jatekszabalyzat">${L('Játékszabályzat','Rules')}</a></div>
     </div>
@@ -6872,7 +6962,7 @@ function openQuizGame(){
   modal.innerHTML = `
     <button class="close-x" id="close-modal" aria-label="${L('Bezár','Close')}">✕</button>
     <h2>${L('Napi borkvíz','Daily wine quiz')}</h2>
-    <div class="sub">${L('5 kérdés · minden helyes válasz 10 pont · számít a gyorsaság is','5 questions · 10 points each · speed breaks ties')}</div>
+    <div class="sub">${L(`${quizPerDay()} kérdés · minden helyes válasz 10 pont · számít a gyorsaság is`,`${quizPerDay()} questions · 10 points each · speed breaks ties`)}</div>
     <label for="qz-nick">${L('Becenév (ez látszik a ranglistán)','Nickname (shown on the leaderboard)')}</label>
     <input type="text" id="qz-nick" maxlength="20" autocomplete="nickname" value="${escHtml(loc.nick || '')}" placeholder="${L('pl. Borbarát','e.g. WineLover')}">
     <label for="qz-email">Email <span style="font-weight:400; color:var(--cream-dim);">(${L('nem jelenik meg; ide értesítünk, ha nyersz','not shown; we contact you here if you win')})</span></label>
@@ -6952,9 +7042,10 @@ function runQuizGame(game, who){
       };
       return;
     }
-    if(r && (r.error === 'expired' || r.error === 'bad-token')){
+    if(r && (r.error === 'expired' || r.error === 'bad-token' || r.error === 'changed')){
       quizSaveLocal({ game: null });
-      modal.innerHTML = `<button class="close-x" id="close-modal">✕</button><h2>${L('Közben új nap kezdődött','A new day has started')}</h2><p style="color:var(--cream-dim);">${L('A tegnapi kérdéssor lejárt. Indítsd újra a kvízt a mai kérdésekkel!','Yesterday’s quiz has expired. Start again with today’s questions!')}</p><div class="modal-actions"><button class="btn" id="qz-again">${L('Újra','Restart')}</button></div>`;
+      const changed = r.error === 'changed';
+      modal.innerHTML = `<button class="close-x" id="close-modal">✕</button><h2>${changed ? L('Frissült a kérdéssor','The quiz was updated') : L('Közben új nap kezdődött','A new day has started')}</h2><p style="color:var(--cream-dim);">${changed ? L('Közben megújult a mai kérdéssor. Indítsd újra a kvízt — még nem számoltunk pontot.','Today’s questions were updated. Please start again — no points were recorded yet.') : L('A tegnapi kérdéssor lejárt. Indítsd újra a kvízt a mai kérdésekkel!','Yesterday’s quiz has expired. Start again with today’s questions!')}</p><div class="modal-actions"><button class="btn" id="qz-again">${L('Újra','Restart')}</button></div>`;
       document.getElementById('close-modal').onclick = closeModal;
       document.getElementById('qz-again').onclick = openQuizGame;
       return;
@@ -6971,16 +7062,17 @@ function runQuizGame(game, who){
     quizSaveLocal({ lastDay: game.day, lastResult: { points: res.points, correct: res.correct }, game: null });
     renderQuizSection();
     const sol = r.solution || [];
+    const total = sol.length || game.questions.length;
     modal.innerHTML = `
       <button class="close-x" id="close-modal" aria-label="${L('Bezár','Close')}">✕</button>
-      <h2>${already ? L('Ma már játszottál','You already played today') : (res.correct >= 4 ? L('Szép volt! 🍷','Well done! 🍷') : res.correct >= 2 ? L('Nem rossz! 🍇','Not bad! 🍇') : L('Holnap új esély! 🍀','New chance tomorrow! 🍀'))}</h2>
-      <div class="qz-score"><b>${res.points}</b> ${L('pont','points')}<span>${res.correct}/5 ${L('helyes','correct')}${res.secs ? ` · ${Math.floor(res.secs / 60)}:${String(res.secs % 60).padStart(2, '0')}` : ''}</span></div>
+      <h2>${already ? L('Ma már játszottál','You already played today') : (res.correct >= total * 0.8 ? L('Szép volt! 🍷','Well done! 🍷') : res.correct >= total * 0.4 ? L('Nem rossz! 🍇','Not bad! 🍇') : L('Holnap új esély! 🍀','New chance tomorrow! 🍀'))}</h2>
+      <div class="qz-score"><b>${res.points}</b> ${L('pont','points')}<span>${res.correct}/${total} ${L('helyes','correct')}${res.secs ? ` · ${Math.floor(res.secs / 60)}:${String(res.secs % 60).padStart(2, '0')}` : ''}</span></div>
       ${res.rank ? `<p class="qz-rankline">${L(`Jelenleg a(z) <b>${res.rank}.</b> helyen állsz a heti ranglistán (${res.weekPoints} pont).`, `You are currently <b>#${res.rank}</b> on this week’s leaderboard (${res.weekPoints} points).`)}</p>` : ''}
       ${already ? '' : `<ol class="qz-review">${game.questions.map((q, i) => {
         const ok = answers[i] === sol[i];
         return `<li class="${ok ? 'ok' : 'bad'}"><div class="qz-rq">${ok ? '✓' : '✗'} ${escHtml(q.q)}</div>${ok ? '' : `<div class="qz-ra">${L('Helyes válasz','Correct answer')}: <b>${escHtml(q.options[sol[i]] || '')}</b>${answers[i] !== undefined ? ` · ${L('a te válaszod','your answer')}: ${escHtml(q.options[answers[i]] || '')}` : ''}</div>`}</li>`;
       }).join('')}</ol>`}
-      <p class="qz-tomorrow">${L('Holnap újabb 5 kérdés vár — minden nap számít a heti pontversenyben!','Another 5 questions tomorrow — every day counts!')}</p>
+      <p class="qz-tomorrow">${L(`Holnap újabb ${quizPerDay()} kérdés vár — minden nap számít a heti pontversenyben!`,`Another ${quizPerDay()} questions tomorrow — every day counts!`)}</p>
       <div class="modal-actions"><button type="button" class="btn" id="qz-close">${L('Ranglista','Leaderboard')}</button></div>`;
     const done = () => { closeModal(); const s = document.getElementById('kviz'); if(s) s.scrollIntoView({ behavior: 'smooth' }); };
     document.getElementById('close-modal').onclick = closeModal;
@@ -7036,17 +7128,18 @@ async function renderQuizAdmin(){
     </tbody></table></div>` : '<div class="empty-note">Még nincs lezárt hét. Az első nyertest a rendszer hétfő reggel hirdeti ki.</div>'}
 
     <h3 style="margin-top:30px;">A mai kérdések</h3>
-    <ol class="qa-today">${data.todayQuestions.map(q => `<li>${escHtml(q.q)}<br><span style="color:var(--cream-dim);">${q.options.map((o, k) => k === q.correct ? `<b style="color:var(--ok-fg);">${escHtml(o)} ✓</b>` : escHtml(o)).join(' · ')}</span></li>`).join('')}</ol>
-    <div class="sub" style="color:var(--cream-dim); font-size:0.85rem;">A kérdésbankban ${data.bankSize} kérdés van (${Math.floor(data.bankSize / 5)} napra elég ismétlés nélkül, utána új sorrendben kezdődik elölről).</div>
+    <ol class="qa-today">${data.todayQuestions.map(q => `<li>${q.level ? `<span style="font-size:0.75rem; color:var(--cream-dim);">[${['könnyű','közepes','nehéz'][q.level - 1]}]</span> ` : ''}${escHtml(q.q)}<br><span style="color:var(--cream-dim);">${q.options.map((o, k) => k === q.correct ? `<b style="color:var(--ok-fg);">${escHtml(o)} ✓</b>` : escHtml(o)).join(' · ')}</span></li>`).join('')}</ol>
+    ${(() => { const bs = data.bankSizes || [data.bankSize || 0, 0, 0], pl = data.plan || [5, 3, 2]; const days = Math.min(...bs.map((n, i) => pl[i] ? Math.floor(n / pl[i]) : Infinity)); return `<div class="sub" style="color:var(--cream-dim); font-size:0.85rem;">Naponta ${pl[0]} könnyű, ${pl[1]} közepes és ${pl[2]} nehéz kérdés jön. A kérdésbankban ${bs[0]} könnyű, ${bs[1]} közepes és ${bs[2]} nehéz kérdés van (összesen ${bs[0] + bs[1] + bs[2]}), ez kb. ${days} napra elég ismétlés nélkül; utána új sorrendben kezdődik elölről.</div>`; })()}
 
     <h3 style="margin-top:30px;">Saját kérdések</h3>
     <div class="sub" style="color:var(--cream-dim); font-size:0.85rem; margin-bottom:10px;">Az itt felvitt kérdések bekerülnek a bankba (pl. a pincéről, a saját borokról, a kóstolókról). A sorrendet a rendszer keveri; a válaszlehetőségeket is.</div>
-    ${QUIZ_CUSTOM.length ? `<ol class="qa-today">${QUIZ_CUSTOM.map(q => `<li>${escHtml(q.q)} — <b>${escHtml(q.a[0])}</b> <button class="btn ghost" data-del-q="${q.id}">Törlés</button></li>`).join('')}</ol>` : ''}
+    ${QUIZ_CUSTOM.length ? `<ol class="qa-today">${QUIZ_CUSTOM.map(q => `<li>${escHtml(q.q)} — <b>${escHtml(q.a[0])}</b> <span style="font-size:0.8rem; color:var(--cream-dim);">(${['könnyű','közepes','nehéz'][(q.d || 1) - 1]})</span> <button class="btn ghost" data-del-q="${q.id}">Törlés</button></li>`).join('')}</ol>` : ''}
     <label for="qa-q">Kérdés</label><input type="text" id="qa-q" maxlength="200" placeholder="pl. Melyik évben nyitott a Vialtum Pince?">
     <label for="qa-a0">Helyes válasz</label><input type="text" id="qa-a0" maxlength="100">
     <label for="qa-a1">Rossz válasz 1</label><input type="text" id="qa-a1" maxlength="100">
     <label for="qa-a2">Rossz válasz 2</label><input type="text" id="qa-a2" maxlength="100">
     <label for="qa-a3">Rossz válasz 3</label><input type="text" id="qa-a3" maxlength="100">
+    <label for="qa-d">Nehézség</label><select id="qa-d"><option value="1">Könnyű</option><option value="2">Közepes</option><option value="3">Nehéz</option></select>
     <div class="row-actions"><button class="btn secondary" id="qa-add">+ Kérdés hozzáadása</button></div>`;
 
   document.getElementById('qa-save').onclick = async () => {
@@ -7074,7 +7167,7 @@ async function renderQuizAdmin(){
     const a = [0, 1, 2, 3].map(k => document.getElementById('qa-a' + k).value.trim());
     if(!q || a.some(x => !x)){ showSaveToast(false, '', 'Töltsd ki a kérdést és mind a 4 választ.'); return; }
     if(new Set(a.map(x => x.toLowerCase())).size !== 4){ showSaveToast(false, '', 'A 4 válasz legyen különböző.'); return; }
-    QUIZ_CUSTOM.push({ id: 'q_' + Date.now().toString(36), q, a });
+    QUIZ_CUSTOM.push({ id: 'q_' + Date.now().toString(36), q, a, d: Number(document.getElementById('qa-d').value) || 1 });
     showSaveToast(await saveQuizCustom(), 'Kérdés hozzáadva ✓');
     renderQuizAdmin();
   };
@@ -7091,6 +7184,7 @@ async function renderQuizAdmin(){
   document.getElementById('lang-toggle').addEventListener('click', () => setLang(LANG === 'en' ? 'hu' : 'en'));
   observeReveal();
   setupQuizLoader();
+  setupQuizPopup();
   const hadCache = loadPublicCache();
   if(hadCache){
     renderPublicAll();
