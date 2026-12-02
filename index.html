@@ -1311,6 +1311,8 @@
   .quiz-result .lab{ font-size:.85rem; color:var(--accent); font-weight:600; text-transform:uppercase; letter-spacing:.08em; }
   .quiz-result p{ margin:0; color:var(--cream-dim); }
   .quiz-result .row-actions{ margin-top:12px; }
+  .quiz-result .quiz-why{ margin-top:6px; font-size:.9rem; color:var(--cream); }
+  .quiz-back{ background:none; border:0; padding:0; color:var(--accent); font:inherit; cursor:pointer; text-decoration:underline; }
   @media (max-width:480px){ .quiz-opts{ grid-template-columns:1fr; } }
 
   /* HÍRLEVÉL + NAPTÁR-FELIRATKOZÁS */
@@ -1430,7 +1432,7 @@
         <a class="btn" href="#kostolok" data-view="list">Program megtekintése</a>
         <a class="btn secondary" href="#kostolok" data-view="packages">Privát kóstoló</a>
       </div>
-      <button type="button" class="quiz-link" id="quiz-open">✨ Melyik kóstoló illik hozzám? <span>3 kérdés, 20 másodperc</span></button>
+      <button type="button" class="quiz-link" id="quiz-open">✨ Melyik kóstoló illik hozzám? <span>12 kérdés, 1 perc</span></button>
       <div class="hero2-trust">
         <div class="social-row">
       <a href="https://www.facebook.com/profile.php?id=61582420536751" target="_blank" rel="noopener" class="social-icon" aria-label="Facebook">
@@ -5763,7 +5765,7 @@ const STATIC_EN = [
   ['.hero2 h1', 'Wine tastings in a <em>Hungarian wine cellar</em>'],
   ['.hero2-copy > p', 'Themed evenings, wine dinners and private events in a cosy vaulted cellar in Dunaföldvár. Pick the evening that suits you and book in a few taps.'],
   ['.hero2-ctas a[data-view="list"]', 'See what’s on'], ['.hero2-ctas a[data-view="packages"]', 'Private tasting'],
-  ['#quiz-open', '✨ Which tasting suits me? <span>3 questions, 20 seconds</span>'],
+  ['#quiz-open', '✨ Which tasting suits me? <span>12 questions, 1 minute</span>'],
   ['.hero2-trust .age', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3C6.3 3 5.1 4.9 5.4 7.3C5.7 10.6 7.8 13.4 12 13.4C16.2 13.4 18.3 10.6 18.6 7.3C18.9 4.9 17.7 3 16 3"/><path d="M12 13.4V19.5"/><path d="M8.4 20H15.6"/></svg> Adults (18+) only'],
   ['.prog-head h2', 'What’s on'], ['#tab-list', 'List'], ['#tab-grid', 'Grid'], ['#tab-calendar', 'Calendar'], ['#tab-packages', 'Private tastings'],
   ['#calendar-view .cal-hint', '💡 You can also tap days without a scheduled tasting — there you can book a private package.'],
@@ -6695,26 +6697,89 @@ const CALENDAR_FEED = 'vialtumwines.hu/naptar.ics';
 })();
 
 /* ---------- KVÍZ: „Melyik kóstoló illik hozzám?” ---------- */
-const QUIZ_KEYWORDS = {
-  fun:     ['kvíz','buli','borest','szezonzáró','szilveszter','olasz','party'],
-  learn:   ['masterclass','portfólió','kitekintés','borvidék','terroir','furmint','vak','arcai','régió'],
-  premium: ['champagne','pezsgő','prémium','tokaj','francia','franc','exkluzív','vendég borász'],
-  gastro:  ['csokoládé','vacsora','sajt','párlat','pálinka','gasztro','olasz','étel']
+// Minden kóstoló a címe és leírása alapján címkéket kap; a válaszok súlyokat
+// adnak a címkékhez, és a legtöbb pontot kapó 3 kóstolót ajánljuk.
+const QUIZ_TAG_WORDS = {
+  sparkling: ['pezsg','buborék','champagne','koccintás','sparkling'],
+  white:     ['fehér','furmint','tokaj','olaszrizling','chardonnay'],
+  red:       ['vörös','franc ','villányi','kékfrankos','cabernet','merlot','bikavér'],
+  rose:      ['rozé','rosé'],
+  sweet:     ['tokaj','aszú','édes','csokoládé','desszert'],
+  intl:      ['olasz','francia','france','ital','champagne','nemzetközi'],
+  hungarian: ['furmint','tokaj','borvidék','kitekintés','villányi','magyar'],
+  local:     ['vialtum','portfólió','saját'],
+  learn:     ['masterclass','kitekintés','borvidék','körkép','furmint','arcai','franc','portfólió'],
+  fun:       ['kvíz','buli','szezonzáró','szilveszter','koccintás','újévi','party'],
+  quiz:      ['kvíz'],
+  gastro:    ['olasz','csokoládé','sajt','francia','gasztro'],
+  premium:   ['masterclass','prémium','champagne','francia','france','tokaj','pezsg','alessandro'],
+  spirits:   ['párlat','pálinka']
 };
+const QUIZ_TAG_REASON = {
+  sparkling: ['pezsgők','sparkling wines'], white: ['fehérborok','white wines'], red: ['vörösborok','red wines'],
+  rose: ['rozék','rosés'], sweet: ['édes tételek','sweet wines'], intl: ['külföldi borok','international wines'],
+  hungarian: ['magyar borvidékek','Hungarian regions'], local: ['saját boraink','our own wines'],
+  learn: ['sok új tudnivaló','lots to learn'], fun: ['könnyed hangulat','a relaxed, fun mood'],
+  quiz: ['játék és kvíz','games and a quiz'], gastro: ['különleges párosítások','special pairings'],
+  premium: ['különlegességek','special bottles'], spirits: ['párlatok','spirits']
+};
+function eventQuizTags(ev){
+  const text = ' ' + (ev.title + ' ' + (ev.description || '')).toLowerCase() + ' ';
+  return Object.keys(QUIZ_TAG_WORDS).filter(t => QUIZ_TAG_WORDS[t].some(w => text.includes(w)));
+}
 function openQuizModal(){
   const answers = {};
+  // [érték, ikon, felirat, alcím, {címke: súly}]
   const qs = [
     { key:'who', q: L('Kivel jönnél?', 'Who would you come with?'), opts: [
-      ['pair','💑', L('A párommal','With my partner'), ''], ['friends','🥂', L('Barátokkal','With friends'), ''],
-      ['team','🏢', L('Céges csapattal','With my team'), ''], ['solo','🙋', L('Egyedül, ismerkedni','On my own, to meet people'), '']] },
+      ['pair','💑', L('A párommal','With my partner'), '', {gastro:1, premium:1, sparkling:1}],
+      ['friends','🥂', L('Barátokkal','With friends'), '', {fun:2}],
+      ['team','🏢', L('Céges csapattal','With my team'), '', {fun:1, quiz:1}],
+      ['solo','🙋', L('Egyedül, ismerkedni','On my own, to meet people'), '', {fun:2, learn:1}]] },
     { key:'mood', q: L('Milyen estére vágysz?', 'What kind of evening are you after?'), opts: [
-      ['fun','🎉', L('Könnyed, bulis','Relaxed & fun'), L('játék, nevetés, jó társaság','games, laughs, good company')],
-      ['learn','📚', L('Tanulnék valamit','I want to learn'), L('borvidékek, fajták, háttér','regions, grapes, stories')],
-      ['premium','✨', L('Különlegességek','Something special'), L('pezsgők, prémium tételek','sparkling, premium wines')],
-      ['gastro','🧀', L('Gasztro-élmény','A food experience'), L('párosítás, falatok','pairings and bites')]] },
+      ['fun','🎉', L('Könnyed, bulis','Relaxed & fun'), L('játék, nevetés, jó társaság','games, laughs, good company'), {fun:4}],
+      ['learn','📚', L('Tanulnék valamit','I want to learn'), L('borvidékek, fajták, háttér','regions, grapes, stories'), {learn:4}],
+      ['premium','✨', L('Különlegességek','Something special'), L('ritka, prémium tételek','rare, premium wines'), {premium:4}],
+      ['gastro','🍽️', L('Gasztro-élmény','A food experience'), L('bor és étel párosítása','food and wine pairing'), {gastro:4}]] },
     { key:'level', q: L('Mennyire vagy otthon a borokban?', 'How much do you know about wine?'), opts: [
-      ['beg','🌱', L('Most ismerkedem','Just getting started'), ''], ['adv','🍇', L('Szeretem és ismerem','I know and love it'), ''],
-      ['exp','🎓', L('Szakértő vagyok','I am an expert'), '']] }
+      ['beg','🌱', L('Most ismerkedem','Just getting started'), '', {fun:2, local:1}],
+      ['adv','🍇', L('Szeretem és ismerem','I know and love it'), '', {learn:1, intl:1}],
+      ['exp','🎓', L('Szakértő vagyok','I am an expert'), '', {learn:2, premium:2}]] },
+    { key:'color', q: L('Milyen bort iszol a legszívesebben?', 'Which wine do you enjoy most?'), opts: [
+      ['white','🥂', L('Fehéret','White'), '', {white:4}],
+      ['red','🍷', L('Vöröset','Red'), '', {red:4}],
+      ['rose','🌸', L('Rozét','Rosé'), '', {rose:3, sparkling:1}],
+      ['all','🍇', L('Mindegyiket','All of them'), '', {local:1, hungarian:1}]] },
+    { key:'bubbles', q: L('Szereted a pezsgőt?', 'Do you like sparkling wine?'), opts: [
+      ['love','🍾', L('Imádom!','I love it!'), '', {sparkling:5}],
+      ['some','🙂', L('Néha jólesik','Now and then'), '', {sparkling:1}],
+      ['no','🙅', L('Nem igazán','Not really'), '', {sparkling:-4}]] },
+    { key:'sweet', q: L('Száraz vagy édes?', 'Dry or sweet?'), opts: [
+      ['dry','🍋', L('Száraz','Dry'), '', {sweet:-2}],
+      ['sweet','🍯', L('Inkább édeskés','Rather sweet'), '', {sweet:4}],
+      ['both','⚖️', L('Mindkettő jöhet','Either is fine'), '', {sweet:1}]] },
+    { key:'body', q: L('Könnyű és friss, vagy testes és érlelt?', 'Light and fresh, or full-bodied and aged?'), opts: [
+      ['light','🌿', L('Könnyű, friss','Light & fresh'), '', {white:2, rose:2, sparkling:1}],
+      ['full','🪵', L('Testes, érlelt','Full-bodied & aged'), '', {red:2, premium:1}],
+      ['any','🤷', L('Bármelyik','Either'), '', {}]] },
+    { key:'origin', q: L('Magyar borok vagy külföldi kalandok?', 'Hungarian wines or international adventures?'), opts: [
+      ['hu','🇭🇺', L('Magyar borok','Hungarian wines'), '', {hungarian:3, local:2}],
+      ['intl','🌍', L('Olasz, francia…','Italian, French…'), '', {intl:4}],
+      ['both','🔀', L('Mindkettő','Both'), '', {hungarian:1, intl:1}]] },
+    { key:'spirits', q: L('Egy pohár pálinka vagy párlat is jöhet?', 'Would you try a pálinka or fruit brandy too?'), opts: [
+      ['yes','🍑', L('Persze!','Sure!'), '', {spirits:3}],
+      ['no','🍷', L('Maradnék a bornál','I will stick to wine'), '', {spirits:-6}]] },
+    { key:'focus', q: L('Mi a legfontosabb egy borvacsorán?', 'What matters most at a wine dinner?'), opts: [
+      ['wine','🍇', L('A borok','The wines'), '', {learn:1, premium:1}],
+      ['food','🧀', L('Az ételek','The food'), '', {gastro:3}],
+      ['vibe','🎶', L('A hangulat','The atmosphere'), '', {fun:3}]] },
+    { key:'game', q: L('Szeretsz játszani, versenyezni?', 'Do you enjoy games and a bit of competition?'), opts: [
+      ['yes','🏆', L('Igen, imádom','Yes, love it'), '', {quiz:5, fun:1}],
+      ['no','🙂', L('Inkább csak kóstolnék','I would rather just taste'), '', {quiz:-3}]] },
+    { key:'when', q: L('Mikor jönnél?', 'When would you come?'), opts: [
+      ['soon','⏰', L('Minél hamarabb','As soon as possible'), L('a következő két hónapban','in the next two months'), {}],
+      ['spring','🌷', L('Tavasszal','In spring'), L('márciustól','from March'), {}],
+      ['any','📅', L('Mindegy','Any time'), '', {}]] }
   ];
   const modal = document.getElementById('modal-content');
   modal.style.maxWidth = '560px';
@@ -6724,21 +6789,31 @@ function openQuizModal(){
     modal.innerHTML = `
       <button class="close-x" id="close-modal" aria-label="${L('Bezár','Close')}">✕</button>
       <div class="bk-steps" aria-hidden="true">${qs.map((_, k) => `<span class="${k <= i ? 'on' : ''}"></span>`).join('')}</div>
-      <div class="bk-steplabel">${i + 1} / ${qs.length}</div>
+      <div class="bk-steplabel">${i + 1} / ${qs.length}${i > 0 ? ` · <button type="button" class="quiz-back" id="quiz-back">← ${L('Vissza','Back')}</button>` : ''}</div>
       <div class="quiz-q">${q.q}</div>
       <div class="quiz-opts">${q.opts.map(o => `<button class="quiz-opt" data-v="${o[0]}"><span class="qi">${o[1]}</span>${o[2]}${o[3] ? `<small>${o[3]}</small>` : ''}</button>`).join('')}</div>`;
     document.getElementById('close-modal').onclick = closeModal;
+    const back = document.getElementById('quiz-back');
+    if(back) back.onclick = () => step(i - 1);
     modal.querySelectorAll('.quiz-opt').forEach(b => b.onclick = () => { answers[q.key] = b.dataset.v; step(i + 1); });
   };
-  const scoreEvent = (ev) => {
-    const text = (ev.title + ' ' + (ev.description || '')).toLowerCase();
-    const has = k => QUIZ_KEYWORDS[k].some(w => text.includes(w));
-    let sc = has(answers.mood) ? 5 : 0;
-    if(answers.level === 'beg' && has('fun')) sc += 2;
-    if(answers.level !== 'beg' && (has('learn') || has('premium'))) sc += 2;
-    if(answers.who === 'solo' && has('fun')) sc += 1;
-    if(answers.who === 'pair' && (has('gastro') || has('premium'))) sc += 1;
-    return sc;
+  const weights = () => {
+    const w = {};
+    qs.forEach(q => {
+      const o = q.opts.find(x => x[0] === answers[q.key]);
+      if(o) Object.entries(o[4]).forEach(([t, v]) => { w[t] = (w[t] || 0) + v; });
+    });
+    return w;
+  };
+  const scoreEvent = (ev, w) => {
+    const tags = eventQuizTags(ev);
+    let sc = 0; const parts = [];
+    tags.forEach(t => { const v = w[t] || 0; sc += v; if(v > 0) parts.push([v, t]); });
+    const days = (new Date(ev.date) - new Date()) / 864e5;
+    if(answers.when === 'soon' && days <= 62) sc += 3;
+    if(answers.when === 'spring' && Number(String(ev.date).slice(5,7)) >= 3 && Number(String(ev.date).slice(5,7)) <= 6) sc += 3;
+    parts.sort((a, b) => b[0] - a[0]);
+    return { sc, reasons: parts.slice(0, 3).map(p => p[1]) };
   };
   const pickPackage = () => {
     const prefs = answers.level === 'exp' ? ['vak','exkluzív','freestyle']
@@ -6749,34 +6824,41 @@ function openQuizModal(){
     return PACKAGES[0];
   };
   const result = () => {
-    const candidates = EVENTS.filter(e => !isEventPast(e) && !isEventFull(e));
-    const best = candidates.map(e => [scoreEvent(e), e]).sort((a, b) => b[0] - a[0] || a[1].date.localeCompare(b[1].date))[0];
-    const ev = best ? best[1] : null;
-    const pkg = pickPackage();
+    const w = weights();
+    const ranked = EVENTS.filter(e => !isEventPast(e) && !isEventFull(e))
+      .map(e => Object.assign({ ev: e }, scoreEvent(e, w)))
+      .sort((a, b) => b.sc - a.sc || a.ev.date.localeCompare(b.ev.date))
+      .slice(0, 3);
     const teamish = answers.who === 'team';
+    const pkg = teamish ? pickPackage() : null;
+    const why = (r) => r.reasons.length
+      ? `<p class="quiz-why">${L('Mert neked való: ', 'Why it suits you: ')}${r.reasons.map(t => QUIZ_TAG_REASON[t][LANG === 'en' ? 1 : 0]).join(', ')}</p>` : '';
     modal.innerHTML = `
       <button class="close-x" id="close-modal" aria-label="${L('Bezár','Close')}">✕</button>
-      <h2>${L('Neked ajánljuk', 'Our pick for you')} 🍷</h2>
-      ${ev && !teamish ? `<div class="quiz-result"><div class="lab">${L('Meghirdetett kóstoló', 'Upcoming tasting')}</div>
-        <h4>${escHtml(eventTitle(ev))}</h4><p>${fmtDateY(ev.date)}${ev.startTime ? ', ' + escHtml(ev.startTime) : ''} · ${fmtPrice(ev.price)}</p>
-        <div class="row-actions"><button class="btn btn-sm" id="quiz-book">${L('Helyet foglalok', 'Book a place')}</button>${ev.description ? `<button class="btn secondary btn-sm" id="quiz-more">${L('Részletek', 'Details')}</button>` : ''}</div></div>` : ''}
-      ${pkg ? `<div class="quiz-result" style="${ev && !teamish ? 'border-color:var(--line);' : ''}"><div class="lab">${teamish || !ev ? L('Saját társaságnak', 'For your own group') : L('Vagy saját társasággal', 'Or with your own group')}</div>
+      <h2>${L('Ezt a 3 borvacsorát ajánljuk neked', 'Our 3 picks for you')} 🍷</h2>
+      ${ranked.map((r, k) => `<div class="quiz-result" style="${k ? 'border-color:var(--line);' : ''}">
+        <div class="lab">${k === 0 ? L('A legjobb választás', 'Best match') : (k + 1) + '. ' + L('ajánlat', 'pick')}</div>
+        <h4>${escHtml(eventTitle(r.ev))}</h4><p>${fmtDateY(r.ev.date)}${r.ev.startTime ? ', ' + escHtml(r.ev.startTime) : ''} · ${fmtPrice(r.ev.price)}</p>
+        ${why(r)}
+        <div class="row-actions"><button class="btn ${k ? 'secondary' : ''} btn-sm" data-quiz-book="${escHtml(r.ev.id)}">${L('Helyet foglalok', 'Book a place')}</button>${r.ev.description ? `<button class="btn secondary btn-sm" data-quiz-more="${escHtml(r.ev.id)}">${L('Részletek', 'Details')}</button>` : ''}</div></div>`).join('')}
+      ${!ranked.length ? `<p>${L('Jelenleg nincs szabad helyes meghirdetett kóstoló – nézz vissza hamarosan, vagy válassz saját időpontot!', 'There are no open tastings right now – check back soon or pick your own date!')}</p>` : ''}
+      ${pkg ? `<div class="quiz-result" style="border-color:var(--line);"><div class="lab">${L('Saját társaságnak', 'For your own group')}</div>
         <h4>${escHtml(packageTitle(pkg))}</h4><p>${fmtPrice(pkg.price, !pkg.flatPrice)}${pkg.minGroup > 1 ? ' · ' + L('min. ' + pkg.minGroup + ' fő', 'min. ' + pkg.minGroup + ' guests') : ''}</p>
-        <div class="row-actions"><button class="btn ${teamish || !ev ? '' : 'secondary'} btn-sm" id="quiz-pkg">${L('Időpontot választok', 'Choose a date')}</button>${teamish ? `<button class="btn secondary btn-sm" id="quiz-quote">${L('Ajánlatot kérek', 'Request a quote')}</button>` : ''}</div></div>` : ''}
+        <div class="row-actions"><button class="btn secondary btn-sm" id="quiz-pkg">${L('Időpontot választok', 'Choose a date')}</button><button class="btn secondary btn-sm" id="quiz-quote">${L('Ajánlatot kérek', 'Request a quote')}</button></div></div>` : ''}
       <div class="modal-actions">
         <button class="btn secondary" id="quiz-again">${L('Újrakezdem', 'Start again')}</button>
         <button class="btn secondary" id="quiz-share">${L('Megosztom a kvízt', 'Share the quiz')}</button>
       </div>`;
     document.getElementById('close-modal').onclick = closeModal;
     const on = (id, fn) => { const el = document.getElementById(id); if(el) el.onclick = fn; };
-    on('quiz-book', () => openBookingModal(ev.id));
-    on('quiz-more', () => openEventDetailsModal(ev.id));
+    modal.querySelectorAll('[data-quiz-book]').forEach(b => b.onclick = () => openBookingModal(b.dataset.quizBook));
+    modal.querySelectorAll('[data-quiz-more]').forEach(b => b.onclick = () => openEventDetailsModal(b.dataset.quizMore));
     on('quiz-pkg', () => { closeModal(); switchView('calendar'); document.getElementById('kostolok').scrollIntoView(); });
     on('quiz-quote', () => openQuoteModal('ceges'));
     on('quiz-again', () => { Object.keys(answers).forEach(k => delete answers[k]); step(0); });
     on('quiz-share', async () => {
       const url = SITE_ORIGIN + '/?kviz=1' + (LANG === 'en' ? '&lang=en' : '');
-      const text = L('Melyik borkóstoló illik hozzád? 3 kérdés a Vialtum Pincénél 🍷', 'Which wine tasting suits you? 3 quick questions at Vialtum Pince 🍷');
+      const text = L('Melyik borvacsora illik hozzád? 12 kérdés a Vialtum Pincénél 🍷', 'Which wine dinner suits you? 12 quick questions at Vialtum Pince 🍷');
       if(navigator.share){ try{ await navigator.share({ title: 'Vialtum Pince', text, url }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
       try{ await navigator.clipboard.writeText(url); showSaveToast(true, L('Link kimásolva ✓', 'Link copied ✓')); }catch(e){}
     });
