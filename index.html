@@ -1230,6 +1230,25 @@
   /* UTALVÁNY SAJÁT KÉPE */
   .voucher-img{ width:100%; display:block; border-radius:20px; box-shadow:0 18px 40px -20px var(--shadow); }
   .voucher-col.has-img .voucher-card{ display:none; }
+  /* LAPOZHATÓ UTALVÁNY (elő- és hátlap) */
+  .voucher-col .voucher-card{ display:none; }
+  .voucher-img[hidden]{ display:none; }
+  .voucher-col.has-img .voucher-flip{ display:none; }
+  .voucher-flip{ perspective:1600px; }
+  .vf-inner{
+    position:relative; display:block; width:100%; aspect-ratio:1400/667; padding:0; border:0; background:none;
+    cursor:pointer; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.3,.7,.2,1);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .vf-inner.flipped{ transform:rotateY(180deg); }
+  .vf-inner:focus-visible{ outline:2px solid var(--gold); outline-offset:6px; border-radius:20px; }
+  .vf-face{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; border-radius:20px;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:0 18px 40px -20px var(--shadow);
+  }
+  .vf-back{ transform:rotateY(180deg); }
+  .vf-hint{ margin-top:12px; text-align:center; font-size:0.82rem; color:var(--cream-dim); letter-spacing:.02em; }
+  @media (prefers-reduced-motion: reduce){ .vf-inner{ transition:none; } }
   .vd-thumb{ width:100%; max-height:180px; object-fit:cover; border-radius:12px; border:1px solid var(--line); margin-top:8px; display:block; }
   .vd-box{ border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:14px; }
   .vd-box h4{ font-family:'Fraunces',serif; font-weight:500; font-size:1.15rem; margin:0 0 4px; }
@@ -1537,10 +1556,17 @@
   <h2>Ajándékutalvány</h2>
   <div class="voucher-wrap">
     <div class="voucher-col">
+    <div class="voucher-flip">
+      <button type="button" class="vf-inner" id="voucher-flip" aria-pressed="false" aria-label="Ajándékutalvány – megfordítás">
+        <img class="vf-face vf-front" src="/kepek/utalvany-elol.jpg" alt="Vialtum Pince – Kóstoló kupon (előlap)" width="1400" height="667" loading="lazy" decoding="async">
+        <img class="vf-face vf-back" src="/kepek/utalvany-hatul.jpg" alt="Vialtum Pince – Kóstoló kupon (hátlap)" width="1400" height="667" loading="lazy" decoding="async">
+      </button>
+      <div class="vf-hint">↻ Kattints rá, és fordítsd meg!</div>
+    </div>
     <div class="voucher-card" aria-hidden="true">
       <div class="vc-top">Vialtum Pince · Dunaföldvár</div>
       <div class="vc-title">Ajándék<em>utalvány</em></div>
-      <div class="vc-bottom"><span>Egy este a pincében</span><span class="vc-amount">tetszőleges összeg</span></div>
+      <div class="vc-bottom"><span>Egy este a pincében</span><span class="vc-amount">15 000 – 25 000 Ft</span></div>
     </div>
     <div class="voucher-visual">
       <img class="voucher-img" id="voucher-img" alt="Ajándékutalvány" hidden>
@@ -1548,11 +1574,11 @@
     </div>
     </div>
     <div class="voucher-text">
-      <p>Lepd meg szeretteidet egy borkóstolóval! Az utalvány bármelyik meghirdetett kóstolónkra vagy egyéni csomagunkra beváltható.</p>
+      <p>Lepd meg szeretteidet egy borvacsorával! Az utalvány a vele azonos árú borvacsoránkra váltható be, drágább estre pedig ráfizetéssel.</p>
       <ul>
-        <li>Az összeget te választod ki</li>
+        <li>15 000, 20 000 vagy 25 000 Ft értékben</li>
         <li>Személyes üzenetet is írhatsz rá</li>
-        <li>Emailben (nyomtatható PDF-ként) vagy személyesen a pincében adjuk át</li>
+        <li>Személyesen adjuk át a pincében; 10 darab felett házhoz is szállítjuk</li>
         <li>A vásárlástól számított <span id="voucher-valid-label">12 hónapig</span> érvényes</li>
       </ul>
       <button class="btn" id="order-voucher-btn">Utalványt rendelek</button>
@@ -1665,9 +1691,9 @@
 
     <h3>6/A. Ajándékutalvány</h3>
     <ul>
-      <li><strong>Rendelés és fizetés:</strong> az utalvány a weboldalon rendelhető, a Vendég által választott összegre. A fizetés banki átutalással történik; az utalványt a Szolgáltató a vételár beérkezése után adja ki — a Vendég választása szerint e-mailben (nyomtatható PDF) vagy személyesen a pincében.</li>
+      <li><strong>Rendelés és fizetés:</strong> az utalvány a weboldalon rendelhető, 15 000, 20 000 vagy 25 000 Ft értékben. A fizetés banki átutalással történik; az utalványt a Szolgáltató a vételár beérkezése után személyesen adja át a pincében. 10 darabot meghaladó rendelés esetén a Szolgáltató — előzetes egyeztetés alapján — házhoz is szállítja.</li>
       <li><strong>Érvényesség:</strong> az utalvány a megrendelésétől számított <strong>12 hónapig</strong> érvényes; a lejárat dátuma az utalványon szerepel. Lejárt utalvány nem váltható be, és az ára nem jár vissza.</li>
-      <li><strong>Beváltás:</strong> az utalvány bármely meghirdetett kóstolóra vagy egyéni csomagra beváltható, a szabad helyek függvényében. Beváltáskor a Vendég a foglalási űrlap „Ajándékutalvány kódja” mezőjében adja meg az utalvány kódját. Ha a foglalás ára meghaladja az utalvány értékét, a különbözetet a Vendég fizeti meg; ha kevesebb, a fennmaradó érték a lejáratig egy következő foglalásnál felhasználható.</li>
+      <li><strong>Beváltás:</strong> az utalvány egy fő részvételére szól, és a Szolgáltató meghirdetett borvacsoráira váltható be, a szabad helyek függvényében; egyéni csomagokra és rendezvényekre nem használható fel. Az utalvány a vele azonos árú borvacsorára váltható be; drágább borvacsora esetén a Vendég a különbözet megfizetésével használhatja fel. Beváltáskor a Vendég a foglalási űrlap „Ajándékutalvány kódja” mezőjében adja meg az utalvány kódját.</li>
       <li><strong>Készpénzre nem váltható</strong>, és a beváltását követően a foglalásra a 6. pont lemondási szabályai vonatkoznak.</li>
       <li><strong>Elállás:</strong> a fogyasztónak minősülő megrendelő az utalvány kifizetésétől számított 14 napon belül, indoklás nélkül elállhat a vásárlástól, ha az utalványt addig nem váltotta be; ilyenkor a Szolgáltató a vételárat 14 napon belül, átutalással visszatéríti.</li>
       <li><strong>Elvesztés:</strong> az utalvány bemutatóra szól. Elveszett utalvány helyett a Szolgáltató — ha a megrendelő személye és az utalvány kódja azonosítható — díjmentesen új példányt állít ki, a régi kód érvénytelenítésével.</li>
@@ -2611,7 +2637,7 @@ function fmtFt(n){ return LANG === 'en' ? n.toLocaleString('en-GB') + ' HUF' : n
 // "Már csak X hely!" jelzés ennyi (vagy kevesebb) szabad helytől jelenik meg
 const LOW_SEATS_THRESHOLD = 8;
 // Ajándékutalvány: választható összegek és érvényesség
-const VOUCHER_AMOUNTS = [10000, 15000, 20000, 25000, 30000];
+const VOUCHER_AMOUNTS = [15000, 20000, 25000];
 const VOUCHER_MIN_AMOUNT = 5000;
 const VOUCHER_VALID_MONTHS = 12;
 const VENUE_LOCATION = 'Vialtum Pince, Dunaföldvár';
@@ -3198,20 +3224,17 @@ function openVoucherModal(){
   modal.innerHTML = `
     <button class="close-x" id="close-modal">✕</button>
     <h2>${L('Ajándékutalvány rendelése','Order a gift voucher')}</h2>
-    <div class="sub">${L(`Beváltható bármely meghirdetett kóstolónkra vagy egyéni csomagunkra, ${VOUCHER_VALID_MONTHS} hónapig.`, `Valid for ${VOUCHER_VALID_MONTHS} months for any of our tastings or private packages.`)}</div>
+    <div class="sub">${L(`A vele azonos árú borvacsorára váltható be (drágább estre ráfizetéssel), ${VOUCHER_VALID_MONTHS} hónapig.`, `Redeemable for a wine dinner of the same price (or a pricier one by paying the difference), valid for ${VOUCHER_VALID_MONTHS} months.`)}</div>
     <label>${L('Összeg','Amount')}</label>
     <div class="amount-pills">
       ${VOUCHER_AMOUNTS.map(a => `<button type="button" class="amount-pill ${a === amount ? 'active' : ''}" data-amount="${a}">${fmtFt(a)}</button>`).join('')}
-      <button type="button" class="amount-pill" data-amount="custom">${L('Egyéni összeg','Custom amount')}</button>
     </div>
-    <input type="number" id="vc-custom" min="${VOUCHER_MIN_AMOUNT}" step="1000" placeholder="pl. 40000" style="display:none; margin-top:10px;">
     <label>${L('Kinek szól? (rákerül az utalványra)','Who is it for? (printed on the voucher)')}</label>
     <input type="text" id="vc-recipient" placeholder="${L('pl. Kovács Péter','e.g. Peter Smith')}">
     <label>${L('Személyes üzenet (opcionális, rákerül az utalványra)','Personal message (optional, printed on the voucher)')}</label>
     <textarea id="vc-message" class="vp-textarea" rows="2" maxlength="160" placeholder="${L('pl. Boldog születésnapot! Egy közös este a pincében…','e.g. Happy birthday! An evening together in the cellar…')}"></textarea>
-    <label>${L('Átvétel módja','Delivery')}</label>
-    <label class="radio-row"><input type="radio" name="vc-delivery" value="email" checked> ${L('Emailben kérem (nyomtatható PDF)','By email (printable PDF)')}</label>
-    <label class="radio-row"><input type="radio" name="vc-delivery" value="personal"> ${L('Személyesen veszem át a pincében','I will collect it at the cellar')}</label>
+    <label>${L('Átvétel','Collection')}</label>
+    <div class="sub" style="margin:4px 0 0;">${L('Az utalványt személyesen adjuk át a pincében. 10 darab feletti rendelésnél házhoz is szállítjuk – ehhez írj nekünk a vialtumwines@gmail.com címre.','We hand the voucher over in person at the cellar. For orders of more than 10 vouchers we can also deliver them to your door – just email us at vialtumwines@gmail.com.')}</div>
     <label>${L('A te neved / cégnév','Your name / company')}</label>
     <input type="text" id="vc-nev" placeholder="${L('Kovács Anna','Anna Smith')}">
     <label>Email</label>
@@ -3236,28 +3259,26 @@ function openVoucherModal(){
   modal.querySelectorAll('.vc-legal').forEach(a => {
     a.onclick = (e) => { e.preventDefault(); closeModal(); setTimeout(() => document.getElementById(a.dataset.target).scrollIntoView({behavior:'smooth'}), 50); };
   });
-  const custom = document.getElementById('vc-custom');
   modal.querySelectorAll('.amount-pill').forEach(pill => {
     pill.onclick = () => {
       modal.querySelectorAll('.amount-pill').forEach(x => x.classList.remove('active'));
       pill.classList.add('active');
-      if(pill.dataset.amount === 'custom'){ amount = null; custom.style.display = 'block'; custom.focus(); }
-      else { amount = Number(pill.dataset.amount); custom.style.display = 'none'; }
+      amount = Number(pill.dataset.amount);
     };
   });
   const err = document.getElementById('vc-error');
   const btn = document.getElementById('vc-submit');
   btn.onclick = async () => {
-    const finalAmount = amount !== null ? amount : Math.round(Number(custom.value));
+    const finalAmount = VOUCHER_AMOUNTS.includes(amount) ? amount : 0;
     const recipient = document.getElementById('vc-recipient').value.trim();
     const message = document.getElementById('vc-message').value.trim();
-    const delivery = (modal.querySelector('input[name="vc-delivery"]:checked') || {}).value || 'email';
+    const delivery = 'personal';
     const nev = document.getElementById('vc-nev').value.trim();
     const email = document.getElementById('vc-email').value.trim();
     const telefon = document.getElementById('vc-telefon').value.trim();
     const cim = document.getElementById('vc-cim').value.trim();
     const fail = (msg) => { err.textContent = msg; err.style.display = 'block'; };
-    if(!finalAmount || finalAmount < VOUCHER_MIN_AMOUNT) return fail(L(`Az utalvány összege legalább ${VOUCHER_MIN_AMOUNT.toLocaleString('hu-HU')} Ft legyen.`, `The minimum voucher amount is ${fmtFt(VOUCHER_MIN_AMOUNT)}.`));
+    if(!finalAmount) return fail(L('Kérlek válassz összeget.','Please choose an amount.'));
     if(!recipient) return fail(L('Kérlek add meg, kinek szól az utalvány.','Please enter who the voucher is for.'));
     if(!nev || !telefon || !cim || !/^\S+@\S+\.\S+$/.test(email)) return fail(L('Kérlek töltsd ki a nevet, email-címet, telefonszámot és a számlázási címet.','Please fill in your name, email, phone and billing address.'));
     if(!document.getElementById('vc-accept').checked) return fail(L('A rendeléshez el kell fogadnod az ÁSZF-et és az Adatkezelési tájékoztatót.','Please accept the Terms and the Privacy Notice to order.'));
@@ -3281,7 +3302,7 @@ function openVoucherModal(){
         <div class="check">🎁</div>
         <h2>${L('Köszönjük a rendelést!','Thank you for your order!')}</h2>
         <p>${L(`Rögzítettük a(z) <strong>${fmtFt(finalAmount)}</strong> értékű ajándékutalvány rendelését ${escHtml(recipient)} részére.`, `We have received your order for a <strong>${fmtFt(finalAmount)}</strong> gift voucher for ${escHtml(recipient)}.`)}</p>
-        <p>${L('Hamarosan emailben küldjük a fizetési tudnivalókat. A fizetés beérkezése után ', 'We will email you the payment details shortly. Once payment has arrived, ')}${delivery === 'email' ? L('emailben elküldjük a nyomtatható utalványt', 'we will email you the printable voucher') : L('az utalvány átvehető a pincében', 'the voucher can be collected at the cellar')}.</p>
+        <p>${L('Hamarosan emailben küldjük a fizetési tudnivalókat. A fizetés beérkezése után ', 'We will email you the payment details shortly. Once payment has arrived, ')}${L('az utalvány átvehető a pincében', 'the voucher can be collected at the cellar')}.</p>
       </div>`;
     document.getElementById('close-modal').onclick = closeModal;
   };
@@ -5757,10 +5778,11 @@ const STATIC_EN = [
   ['#velemenyek .eyebrow', 'What our guests say'], ['#velemenyek h2', 'Reviews'], ['#write-review-btn', 'Write a review'],
   ['#galeria .eyebrow', 'Moments'], ['#galeria h2', 'Past events'],
   ['#utalvany .eyebrow', 'Give an experience'], ['#utalvany h2', 'Gift vouchers'],
-  ['.vc-title', 'Gift <em>voucher</em>'], ['.vc-bottom', '<span>An evening in the cellar</span><span class="vc-amount">any amount</span>'],
-  ['.voucher-text > p', 'Surprise someone with a wine tasting! The voucher can be used for any of our scheduled tastings or private packages.'],
-  ['.voucher-text ul', '<li>You choose the amount</li><li>Add a personal message</li><li>Delivered by email (printable PDF) or collected at the cellar</li><li>Valid for <span id="voucher-valid-label">12 months</span> from purchase</li>'],
+  ['.vc-title', 'Gift <em>voucher</em>'], ['.vc-bottom', '<span>An evening in the cellar</span><span class="vc-amount">HUF 15,000 – 25,000</span>'],
+  ['.voucher-text > p', 'Surprise someone with a wine dinner! The voucher can be redeemed for a wine dinner of the same price, or for a pricier one by paying the difference.'],
+  ['.voucher-text ul', '<li>Worth HUF 15,000, 20,000 or 25,000</li><li>Add a personal message</li><li>Handed over in person at the cellar; for more than 10 vouchers we also deliver</li><li>Valid for <span id="voucher-valid-label">12 months</span> from purchase</li>'],
   ['#order-voucher-btn', 'Order a voucher'],
+  ['.vf-hint', '↻ Tap to flip it over'],
   ['#rendezveny .eyebrow', 'Company & family events'], ['#rendezveny h2', 'Groups & events'],
   ['.event-offer-text > p', 'Team building, a birthday, a graduation or a special evening with friends: the 40-seat vaulted cellar can be yours — with a wine tasting, dinner and, on request, jacuzzi, infrared sauna and salt room.'],
   ['.offer-list', '<li>Company events and team building</li><li>Birthdays, anniversaries, graduations</li><li>Full-day cellar hire</li><li>Tailor-made wine selection and programme</li>'],
@@ -5797,7 +5819,7 @@ const LEGAL_EN = {
     <h3>Bookings</h3><p>You book on this website by giving your name, phone, email, billing address (and optionally a tax number), the number of guests and any extras. A booking becomes final when we confirm it; until then we may allocate places freely.</p>
     <h3>Prices and payment</h3><p>Prices shown are gross prices, calculated from the number of guests and the extras chosen. Payment is by bank transfer after we confirm your booking; we send the payment details by email within 48 hours of confirmation.</p>
     <h3>Changes and cancellation</h3><p>You can cancel free of charge at least 14 days before the tasting. For later cancellations the fee is not refunded, but it can be used for another booking within 90 days of cancelling. If we have to cancel or move a tasting for reasons beyond our control (e.g. weather, technical failure), we will tell you immediately and offer free cancellation or rebooking.</p>
-    <h3>Gift vouchers</h3><p>Vouchers are ordered on this website for an amount you choose and paid by bank transfer; we issue them after payment, by email (printable PDF) or in person at the cellar. A voucher is valid for <strong>12 months</strong> from purchase and can be redeemed for any public tasting or private package, subject to availability — enter the voucher code in the booking form. Any difference above the voucher value is payable; any unused value can be used for another booking until expiry. Vouchers cannot be exchanged for cash and expired vouchers are not refunded. Consumers may withdraw from the purchase within 14 days of payment if the voucher has not been redeemed. Lost vouchers can be reissued free of charge if the buyer and the code can be identified.</p>
+    <h3>Gift vouchers</h3><p>Vouchers are ordered on this website for HUF 15,000, 20,000 or 25,000 and paid by bank transfer; after payment we hand them over in person at the cellar (for orders of more than 10 vouchers we can also deliver them by arrangement). A voucher is valid for <strong>12 months</strong> from purchase and covers one person and can be redeemed for one of our scheduled wine dinners of the same price, subject to availability (not for private packages or events) — enter the voucher code in the booking form. For a pricier wine dinner you can pay the difference. Vouchers cannot be exchanged for cash and expired vouchers are not refunded. Consumers may withdraw from the purchase within 14 days of payment if the voucher has not been redeemed. Lost vouchers can be reissued free of charge if the buyer and the code can be identified.</p>
     <h3>Participation</h3><p>Only adults aged 18 or over may take part, as alcoholic drinks are served. We may refuse service if age is in doubt and cannot be proven, or if a guest’s behaviour (e.g. visible intoxication) endangers the event. Please do not drive after the tasting.</p>
     <h3>Photos and recordings</h3><p>We may take photos and recordings at events and use them for marketing. Tell us on site if you do not wish to appear recognisably.</p>
     <h3>Liability</h3><p>We organise tastings with due care but are not liable for damage resulting from a guest’s own behaviour, health or alcohol consumption. Liability for intentional or grossly negligent damage cannot be limited.</p>
@@ -6227,6 +6249,14 @@ function openVoucherDesignModal(){
   document.getElementById('vd-save').onclick = async () => { media.voucherPrint = readOpts(); const ok = await persist(); if(ok === true) closeModal(); };
 }
 document.getElementById('edit-voucher-design').addEventListener('click', openVoucherDesignModal);
+(function(){
+  const b = document.getElementById('voucher-flip');
+  if(!b) return;
+  b.addEventListener('click', () => {
+    const on = b.classList.toggle('flipped');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+})();
 
 /* --- jogi szövegek felülírása --- */
 function applyLegalOverrides(){
