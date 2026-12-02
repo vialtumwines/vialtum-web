@@ -224,6 +224,17 @@ function doPost(e){
     if(!isAdmin(body.password)) return jsonOut({ok:false, error:'unauthorized'});
     return handleQuizAdmin(String(body.week || ''));
   }
+  if(body.action === 'quiz-delete'){
+    if(!isAdmin(body.password)) return jsonOut({ok:false, error:'unauthorized'});
+    return withLock(function(){ return handleQuizDelete(String(body.email || '')); });
+  }
+  if(body.action === 'match-log'){
+    return withLock(function(){ return handleMatchLog(body); });
+  }
+  if(body.action === 'match-stats'){
+    if(!isAdmin(body.password)) return jsonOut({ok:false, error:'unauthorized'});
+    return handleMatchStats();
+  }
   if(body.action === 'notify-new-booking'){
     // Régi oldalverzió hívhatja még: az értesítéseket mostantól a mentéskor
     // maga a szkript küldi, ezért ez már semmit nem csinál.
@@ -2045,3 +2056,64 @@ var QUIZ_HARD = [
 ['Melyik betegség okozta 1850 körül Európában a filoxéra előtti első nagy szőlőpusztulást?', 'Lisztharmat (oídium)', 'Peronoszpóra', 'Szürkerothadás', 'Feketerothadás'],
 ['Melyik bortípushoz kötődik a „Grand Cru” és „Premier Cru” dűlőbesorolás leginkább?', 'Burgundi borokhoz', 'Portóihoz', 'Proseccóhoz', 'Retsinához'],
 ];
+
+
+// ---------- „Melyik kóstoló illik hozzám?” — névtelen válaszstatisztika ----------
+// Csak a válaszok kódjai kerülnek mentésre (név, email, IP nem), soronként egy
+// kitöltés a „KvizValaszok” munkalapon. Az admin összesítést kap kérdésenként.
+var MATCH_SHEET = 'KvizValaszok';
+var MATCH_KEYS = ['who','mood','level','color','bubbles','sweet','body','origin','spirits','focus','game','when'];
+function matchSheet(){
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(MATCH_SHEET);
+  if(!sh){
+    sh = ss.insertSheet(MATCH_SHEET);
+    sh.appendRow(['at','lang'].concat(MATCH_KEYS).concat(['top1','top2','top3']));
+  }
+  return sh;
+}
+function handleMatchLog(body){
+  const a = body.answers || {};
+  const clean = function(v){ return String(v || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20); };
+  const row = [new Date().toISOString(), body.lang === 'en' ? 'en' : 'hu'];
+  let filled = 0;
+  MATCH_KEYS.forEach(function(k){ const v = clean(a[k]); if(v) filled++; row.push(v); });
+  if(filled < MATCH_KEYS.length) return jsonOut({ok:false, error:'invalid'});
+  const tops = Array.isArray(body.top) ? body.top : [];
+  for(let i = 0; i < 3; i++) row.push(cleanStr(tops[i], 120));
+  matchSheet().appendRow(row);
+  return jsonOut({ok:true});
+}
+function handleMatchStats(){
+  const sh = matchSheet();
+  const data = sh.getDataRange().getValues();
+  const head = data[0] || [];
+  const counts = {}; const topCounts = {};
+  let total = 0, last30 = 0;
+  const cutoff = Date.now() - 30 * 864e5;
+  for(let i = 1; i < data.length; i++){
+    total++;
+    const t = new Date(data[i][0]).getTime(); if(t >= cutoff) last30++;
+    head.forEach(function(h, c){
+      if(MATCH_KEYS.indexOf(h) !== -1){
+        const v = String(data[i][c] || ''); if(!v) return;
+        counts[h] = counts[h] || {}; counts[h][v] = (counts[h][v] || 0) + 1;
+      }
+      if(h === 'top1' || h === 'top2' || h === 'top3'){
+        const v = String(data[i][c] || ''); if(v) topCounts[v] = (topCounts[v] || 0) + 1;
+      }
+    });
+  }
+  return jsonOut({ok:true, total: total, last30: last30, counts: counts, top: topCounts});
+}
+
+
+// Admin: egy játékos (email) összes borkvíz-eredményének törlése a „Kviz” lapról
+function handleQuizDelete(email){
+  const em = email.trim().toLowerCase();
+  if(!em) return jsonOut({ok:false, error:'invalid'});
+  const sh = quizSheet();
+  const rows = quizRows().filter(function(r){ return r.email === em; }).map(function(r){ return r.row; });
+  rows.sort(function(a, b){ return b - a; }).forEach(function(n){ sh.deleteRow(n); });
+  return jsonOut({ok:true, deleted: rows.length});
+}

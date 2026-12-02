@@ -893,6 +893,21 @@
   .next .btn:disabled{ background:rgba(255,255,255,.15); border-color:transparent; color:rgba(255,255,255,.7); }
   .next .btn.ghost{ background:none; border:none; color:#f6e9d6; text-decoration:underline; text-underline-offset:3px; }
   .next .low-seats{ background:rgba(255,255,255,.14); color:#ffd9cf; border:none; margin-top:14px; }
+  /* Két kisebb kártya egymás alatt: következő + kiemelt */
+  #featured.two{ flex-direction:column; gap:16px; }
+  .next.compact{ min-height:0; padding:22px 26px; border-radius:20px; }
+  .next.compact::after{ width:260px; height:260px; right:-110px; top:-110px; }
+  .next.compact .next-big{ margin-top:8px; gap:12px; }
+  .next.compact .next-big b{ font-size:3.4rem; }
+  .next.compact .next-big span{ font-size:.95rem; }
+  .next.compact h3{ font-size:clamp(1.25rem,1.9vw,1.5rem); margin-top:10px; }
+  .next.compact .next-foot{ padding-top:14px; }
+  .next.compact .next-price{ font-size:1.4rem; }
+  @media (max-width: 480px){
+    .next.compact{ padding:18px 20px; }
+    .next.compact .next-foot{ flex-wrap:nowrap; }
+    .next.compact .next-actions .btn{ padding:10px 14px; font-size:.92rem; white-space:nowrap; }
+  }
   @media (max-width: 900px){
     .hero2{ padding:26px 0 20px; }
     .hero2-grid{ grid-template-columns:1fr; gap:14px; }
@@ -1312,6 +1327,13 @@
   .quiz-result p{ margin:0; color:var(--cream-dim); }
   .quiz-result .row-actions{ margin-top:12px; }
   .quiz-result .quiz-why{ margin-top:6px; font-size:.9rem; color:var(--cream); }
+  .ms-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; }
+  .ms-card{ border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--panel); }
+  .ms-card h4{ margin:0 0 10px; font-size:1rem; }
+  .ms-row{ display:grid; grid-template-columns:1fr 90px 64px; gap:8px; align-items:center; font-size:.88rem; margin:5px 0; }
+  .ms-bar{ height:8px; background:var(--panel-alt); border-radius:4px; overflow:hidden; }
+  .ms-bar i{ display:block; height:100%; background:var(--wine, #6d1a2a); }
+  .ms-val{ text-align:right; } .ms-val small{ color:var(--cream-dim); }
   .quiz-back{ background:none; border:0; padding:0; color:var(--accent); font:inherit; cursor:pointer; text-decoration:underline; }
   @media (max-width:480px){ .quiz-opts{ grid-template-columns:1fr; } }
 
@@ -1329,7 +1351,7 @@
   @media (max-width:760px){ .stay-band{ grid-template-columns:1fr; } }
 
   /* RENDEZVÉNYEK */
-  .event-offer{ display:grid; grid-template-columns:1.2fr 1fr; gap:40px; align-items:center; }
+  .event-offer{ display:grid; grid-template-columns:1fr; gap:40px; align-items:center; max-width:760px; }
   .event-offer-text p{ color:var(--cream-dim); font-size:1.05rem; margin:0 0 14px; }
   .offer-list{ margin:0 0 22px; padding:0; list-style:none; display:grid; gap:8px; }
   .offer-list li{ padding-left:28px; position:relative; }
@@ -1460,7 +1482,6 @@
     <div><h2>Program</h2><p id="prog-sub">Kattints egy kóstolóra a részletekért.</p></div>
     <div class="view-toggle" role="tablist">
       <button class="tab active" id="tab-list">Lista</button>
-      <button class="tab" id="tab-grid">Mozaik</button>
       <button class="tab" id="tab-calendar">Naptár</button>
       <button class="tab" id="tab-packages">Privát kóstolók</button>
     </div>
@@ -1579,7 +1600,6 @@
       <p>Lepd meg szeretteidet egy borvacsorával! Az utalvány a vele azonos árú borvacsoránkra váltható be, drágább estre pedig ráfizetéssel.</p>
       <ul>
         <li>15 000, 20 000 vagy 25 000 Ft értékben</li>
-        <li>Személyes üzenetet is írhatsz rá</li>
         <li>Személyesen adjuk át a pincében; 10 darab felett házhoz is szállítjuk</li>
         <li>A vásárlástól számított <span id="voucher-valid-label">12 hónapig</span> érvényes</li>
       </ul>
@@ -1602,7 +1622,6 @@
       </ul>
       <button class="btn" id="quote-open">Ajánlatot kérek</button>
     </div>
-    <div class="event-offer-art" aria-hidden="true" data-illus="cellar"></div>
   </div>
 </div>
 
@@ -1742,12 +1761,13 @@
       <li><strong>Létszám, választott kóstoló/csomag, extrák, időpont</strong> — a szolgáltatás megszervezése</li>
       <li><strong>Kép-/hangfelvétel (rendezvényen)</strong> — marketing célú megjelenítés, hozzájárulás alapján, leiratkozás a helyszínen</li>
       <li><strong>Szolgáltatási e-mailek</strong> — foglaláskor visszaigazoló e-mail, a visszaigazoláskor fizetési tájékoztató, a kóstoló előtti napon emlékeztető, a kóstoló utáni napon köszönő levél véleménykéréssel (a megadott név, e-mail cím és foglalási adatok alapján)</li>
-      <li><strong>Ajándékutalvány-rendelés</strong> — a megrendelő neve, e-mail címe, telefonszáma, számlázási címe; a megajándékozott neve és a személyes üzenet (ezek rákerülnek az utalványra); az átvétel módja</li>
+      <li><strong>Ajándékutalvány-rendelés</strong> — a megrendelő neve, e-mail címe, telefonszáma, számlázási címe; a megajándékozott neve (rákerül az utalványra); az átvétel módja</li>
       <li><strong>Várólista és „Érdekel egy újabb időpont” jelentkezés</strong> — név, e-mail cím, telefonszám, létszám, az érintett kóstoló — értesítés felszabaduló helyről vagy új időpontról</li>
       <li><strong>Ajánlatkérés</strong> (céges rendezvény, születésnap, pincebérlés, bor iránti érdeklődés) — név, cégnév (opcionális), e-mail cím, telefonszám, tervezett dátum és létszám, üzenet — ajánlat készítése, kapcsolattartás</li>
       <li><strong>Hírlevél</strong> — e-mail cím, a feliratkozás időpontja — tájékoztatás új kóstolókról, eseményekről</li>
       <li><strong>Vélemények</strong> — név (vagy anonim jelölés), értékelés és szöveges vélemény — jóváhagyás után megjelenítés a weboldalon</li>
       <li><strong>Napi borkvíz</strong> — becenév, e-mail cím, a játék eredménye (pontszám, válaszidő, dátum) — a játék lebonyolítása, heti ranglista (csak becenévvel), a nyertes értesítése (részletek a <a href="#jatekszabalyzat">Játékszabályzatban</a>)</li>
+      <li><strong>„Melyik kóstoló illik hozzám?” kvíz</strong> — a kiválasztott válaszok és a kvíz által ajánlott kóstolók, név, e-mail cím és egyéb személyes adat nélkül, névtelenül — a kínálatunk vendégigényekhez igazítása (összesített statisztika)</li>
     </ul>
 
     <h3>3. Az adatkezelés jogalapja</h3>
@@ -2571,7 +2591,7 @@ function renderGalleryPublic(){
     more.onclick = () => { GALLERY_EXPANDED = true; renderGalleryPublic(); };
   }
 }
-const GALLERY_INITIAL = 12;
+const GALLERY_INITIAL = 5;
 let GALLERY_EXPANDED = false;
 // Saját tárhelyről (/kepek/…) jövő képek: a böngésző maga tölti be, amikor
 // odagörgetnek (loading=lazy). Külső (pl. Drive) képek: kis késleltetéssel
@@ -2947,42 +2967,49 @@ function renderFeatured(){
   if(!host) return;
   const upcoming = EVENTS.filter(e => !isEventPast(e)).sort((a,b)=> a.date.localeCompare(b.date));
   const flagged = upcoming.find(e => e.featured);
-  const ev = flagged || upcoming.find(e => !isEventFull(e)) || upcoming[0];
-  if(!ev){
+  const next = upcoming.find(e => !isEventFull(e)) || upcoming[0];
+  if(!next){
     host.innerHTML = `<div class="next"><div class="next-lab">${L('Program','What’s on')}</div><h3>${L('Hamarosan új kóstolókat hirdetünk','New tastings coming soon')}</h3><p class="next-desc">${L('Addig is foglalhatsz privát kóstolót a saját társaságodnak.','Meanwhile you can book a private tasting for your own group.')}</p><div class="next-foot"><a class="btn" href="#kostolok" data-view-btn="packages">${L('Privát kóstoló','Private tasting')}</a></div></div>`;
     const b = host.querySelector('[data-view-btn]'); if(b) b.onclick = () => switchView('packages');
     return;
   }
-  const full = isEventFull(ev);
-  const dt = new Date(ev.date + "T00:00:00");
-  const taken = Math.min(ev.capacity, seatsTakenFor(ev.id));
-  const pct = ev.capacity ? Math.round(taken / ev.capacity * 100) : 0;
-  const desc = truncateDesc(eventDesc(ev), 160);
-  host.innerHTML = `
-    <div class="next">
+  // Ha van kiemelt kóstoló, ami nem azonos a következővel: két kisebb kártya
+  // egymás alatt (felül a következő, alatta a kiemelt). Különben egy nagy kártya.
+  const two = flagged && flagged.id !== next.id;
+  const card = (ev, label, compact) => {
+    const full = isEventFull(ev);
+    const dt = new Date(ev.date + "T00:00:00");
+    const taken = Math.min(ev.capacity, seatsTakenFor(ev.id));
+    const pct = ev.capacity ? Math.round(taken / ev.capacity * 100) : 0;
+    const desc = truncateDesc(eventDesc(ev), compact ? 90 : 160);
+    return `
+    <div class="next${compact ? ' compact' : ''}">
       ${ev.image ? `<div class="next-poster" data-poster="${escHtml(ev.image)}"></div>` : ''}
-      ${ev.image ? '' : `<div class="next-illus" aria-hidden="true">${illus(eventIllusName(ev))}</div>`}
-      <div class="next-lab">${flagged ? L('Kiemelt kóstoló','Featured tasting') : L('Következő kóstoló','Next tasting')}</div>
+      ${ev.image || compact ? '' : `<div class="next-illus" aria-hidden="true">${illus(eventIllusName(ev))}</div>`}
+      <div class="next-lab">${label}</div>
       <div class="next-big"><b>${dt.getDate()}</b><span>${MONTH_NAMES[dt.getMonth()].toLowerCase()}<br>${HU_WEEKDAYS[dt.getDay()]}${ev.startTime ? ', ' + escHtml(ev.startTime) : ''}</span></div>
       <h3>${eventTitle(ev)}</h3>
-      ${ev.description ? `<p class="next-desc">${escHtml(desc.short)}${desc.truncated ? '…' : ''}</p>` : ''}
-      ${lowSeatsBadge(ev)}
-      ${ev.manualFull ? '' : `<div class="next-bar"><i style="width:${pct}%"></i></div><div class="next-barlab">${full ? L('Betelt','Sold out') : L(`${seatsFree(ev)} szabad hely`, `${seatsFree(ev)} places left`)}</div>`}
+      ${ev.description && !compact ? `<p class="next-desc">${escHtml(desc.short)}${desc.truncated ? '…' : ''}</p>` : ''}
+      ${compact ? '' : lowSeatsBadge(ev)}
+      ${ev.manualFull || compact ? '' : `<div class="next-bar"><i style="width:${pct}%"></i></div><div class="next-barlab">${full ? L('Betelt','Sold out') : L(`${seatsFree(ev)} szabad hely`, `${seatsFree(ev)} places left`)}</div>`}
       <div class="next-foot">
         <div class="next-price">${fmtFt(ev.price)} <small>/ ${L('fő','person')}</small></div>
         <div class="next-actions">
           ${full
             ? `<button class="btn" data-interest="${ev.id}" data-kind="waitlist">${L('Szólj, ha felszabadul hely','Notify me if a place frees up')}</button>`
-            : `<button class="btn" id="featured-book">${L('Helyet foglalok →','Book a place →')}</button>`}
-          ${ev.description ? `<button class="btn ghost" id="featured-more">${L('Részletek','Details')}</button>` : ''}
-          <button class="btn ghost" data-share="${ev.id}">${L('Megosztás','Share')}</button>
+            : `<button class="btn" data-feat-book="${ev.id}">${L('Helyet foglalok →','Book a place →')}</button>`}
+          ${ev.description ? `<button class="btn ghost" data-feat-more="${ev.id}">${L('Részletek','Details')}</button>` : ''}
+          ${compact ? '' : `<button class="btn ghost" data-share="${ev.id}">${L('Megosztás','Share')}</button>`}
         </div>
       </div>
     </div>`;
-  const book = document.getElementById('featured-book');
-  if(book) book.onclick = () => openBookingModal(ev.id);
-  const more = document.getElementById('featured-more');
-  if(more) more.onclick = () => openEventDetailsModal(ev.id);
+  };
+  host.classList.toggle('two', !!two);
+  host.innerHTML = two
+    ? card(next, L('Következő kóstoló','Next tasting'), true) + card(flagged, L('Kiemelt kóstoló','Featured tasting'), true)
+    : card(flagged || next, flagged ? L('Kiemelt kóstoló','Featured tasting') : L('Következő kóstoló','Next tasting'), false);
+  host.querySelectorAll('[data-feat-book]').forEach(b => b.onclick = () => openBookingModal(b.dataset.featBook));
+  host.querySelectorAll('[data-feat-more]').forEach(b => b.onclick = () => openEventDetailsModal(b.dataset.featMore));
   bindCardExtraLinks(host);
   host.querySelectorAll('.next-poster').forEach(el => {
     const probe = new Image();
@@ -2990,7 +3017,6 @@ function renderFeatured(){
     probe.src = el.dataset.poster;
   });
 }
-
 /* ---------- LISTA NÉZET (programfüzet, hónapok szerint) ---------- */
 const HU_WEEKDAYS_HU = ['vasárnap','hétfő','kedd','szerda','csütörtök','péntek','szombat'];
 const HU_WEEKDAYS_EN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -3233,8 +3259,6 @@ function openVoucherModal(){
     </div>
     <label>${L('Kinek szól? (rákerül az utalványra)','Who is it for? (printed on the voucher)')}</label>
     <input type="text" id="vc-recipient" placeholder="${L('pl. Kovács Péter','e.g. Peter Smith')}">
-    <label>${L('Személyes üzenet (opcionális, rákerül az utalványra)','Personal message (optional, printed on the voucher)')}</label>
-    <textarea id="vc-message" class="vp-textarea" rows="2" maxlength="160" placeholder="${L('pl. Boldog születésnapot! Egy közös este a pincében…','e.g. Happy birthday! An evening together in the cellar…')}"></textarea>
     <label>${L('Átvétel','Collection')}</label>
     <div class="sub" style="margin:4px 0 0;">${L('Az utalványt személyesen adjuk át a pincében. 10 darab feletti rendelésnél házhoz is szállítjuk – ehhez írj nekünk a vialtumwines@gmail.com címre.','We hand the voucher over in person at the cellar. For orders of more than 10 vouchers we can also deliver them to your door – just email us at vialtumwines@gmail.com.')}</div>
     <label>${L('A te neved / cégnév','Your name / company')}</label>
@@ -3273,7 +3297,7 @@ function openVoucherModal(){
   btn.onclick = async () => {
     const finalAmount = VOUCHER_AMOUNTS.includes(amount) ? amount : 0;
     const recipient = document.getElementById('vc-recipient').value.trim();
-    const message = document.getElementById('vc-message').value.trim();
+    const message = '';
     const delivery = 'personal';
     const nev = document.getElementById('vc-nev').value.trim();
     const email = document.getElementById('vc-email').value.trim();
@@ -3316,12 +3340,13 @@ updateVoucherLabel();
 /* ---------- VIEW TOGGLE (kártya / naptár) ---------- */
 let currentView = 'list';
 let calYear, calMonth;
-const VIEW_TABS = { list:'tab-list', grid:'tab-grid', calendar:'tab-calendar', packages:'tab-packages' };
+const VIEW_TABS = { list:'tab-list', calendar:'tab-calendar', packages:'tab-packages' };
 Object.keys(VIEW_TABS).forEach(v => {
   document.getElementById(VIEW_TABS[v]).addEventListener('click', () => switchView(v));
 });
 
 function switchView(view){
+  if(view === 'grid') view = 'list'; // a mozaik nézet megszűnt
   currentView = view;
   if(window._navRefresh) setTimeout(window._navRefresh, 0);
   document.getElementById('list-view').style.display = view === 'list' ? 'block' : 'none';
@@ -4123,6 +4148,7 @@ const ADMIN_TABS = [
   {id:'velemenyek', label:'Vélemények'},
   {id:'galeria', label:'Galéria'},
   {id:'kviz', label:'Borkvíz'},
+  {id:'kvizstat', label:'Kvíz-válaszok'},
   {id:'ertesitesek', label:'Értesítések és fizetés'},
   {id:'elozmenyek', label:'Előzmények'},
 ];
@@ -4371,6 +4397,9 @@ function renderAdmin(){
       <div class="sub" style="color:var(--cream-dim); font-size:0.9rem; margin-bottom:14px; line-height:1.5;">Céges rendezvény, születésnap, pincebérlés, borok iránti érdeklődés — minden, amit a vendégek az „Ajánlatkérés” űrlapon küldtek. Minden új kérésről email is érkezik.</div>
       <div id="quotes-editor"></div>`,
     hirlevel: `<h3 style="margin-top:0;">Hírlevél</h3><div id="newsletter-editor"></div>`,
+    kvizstat: `<h3 style="margin-top:0;">„Melyik kóstoló illik hozzám?” – válaszok</h3>
+      <div class="sub" style="color:var(--cream-dim); font-size:0.85rem; margin-bottom:14px; line-height:1.5;">Névtelen összesítés: kérdésenként a válaszok aránya, és hogy melyik borvacsorát ajánlotta a kvíz a legtöbbször. Nevet és e-mail-címet nem mentünk.</div>
+      <div id="match-stats">Betöltés…</div>`,
     kviz: `<h3 style="margin-top:0;">Napi borkvíz</h3>
       <div class="sub" style="color:var(--cream-dim); font-size:0.9rem; margin-bottom:14px; line-height:1.5;">Naponta 10 kérdés (5 könnyű, 3 közepes, 2 nehéz), email-címenként egy játék. A heti (hétfő–vasárnap) ranglista első helyezettje nyer. Hétfő reggel 9 körül a rendszer automatikusan emailt küld nektek a nyertesről (email-címmel), a nyertesnek pedig gratuláló levelet.</div>
       <div id="quiz-admin"><div class="loading">Betöltés…</div></div>`,
@@ -4509,6 +4538,7 @@ function renderAdmin(){
   if(adminTab === 'ertesitesek') renderNotificationsEditor();
   if(adminTab === 'elozmenyek') renderHistoryEditor();
   if(adminTab === 'kviz') renderQuizAdmin();
+  if(adminTab === 'kvizstat') renderMatchStats();
 }
 
 function openConfirmModal(title, message, onConfirm, confirmLabel){
@@ -5767,7 +5797,7 @@ const STATIC_EN = [
   ['.hero2-ctas a[data-view="list"]', 'See what’s on'], ['.hero2-ctas a[data-view="packages"]', 'Private tasting'],
   ['#quiz-open', '✨ Which tasting suits me? <span>12 questions, 1 minute</span>'],
   ['.hero2-trust .age', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3C6.3 3 5.1 4.9 5.4 7.3C5.7 10.6 7.8 13.4 12 13.4C16.2 13.4 18.3 10.6 18.6 7.3C18.9 4.9 17.7 3 16 3"/><path d="M12 13.4V19.5"/><path d="M8.4 20H15.6"/></svg> Adults (18+) only'],
-  ['.prog-head h2', 'What’s on'], ['#tab-list', 'List'], ['#tab-grid', 'Grid'], ['#tab-calendar', 'Calendar'], ['#tab-packages', 'Private tastings'],
+  ['.prog-head h2', 'What’s on'], ['#tab-list', 'List'], ['#tab-calendar', 'Calendar'], ['#tab-packages', 'Private tastings'],
   ['#calendar-view .cal-hint', '💡 You can also tap days without a scheduled tasting — there you can book a private package.'],
   ['.cal-weekdays', '<div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>'],
   ['.stay-col:nth-child(1) h3', 'Never miss a new tasting'],
@@ -5782,7 +5812,7 @@ const STATIC_EN = [
   ['#utalvany .eyebrow', 'Give an experience'], ['#utalvany h2', 'Gift vouchers'],
   ['.vc-title', 'Gift <em>voucher</em>'], ['.vc-bottom', '<span>An evening in the cellar</span><span class="vc-amount">HUF 15,000 – 25,000</span>'],
   ['.voucher-text > p', 'Surprise someone with a wine dinner! The voucher can be redeemed for a wine dinner of the same price, or for a pricier one by paying the difference.'],
-  ['.voucher-text ul', '<li>Worth HUF 15,000, 20,000 or 25,000</li><li>Add a personal message</li><li>Handed over in person at the cellar; for more than 10 vouchers we also deliver</li><li>Valid for <span id="voucher-valid-label">12 months</span> from purchase</li>'],
+  ['.voucher-text ul', '<li>Worth HUF 15,000, 20,000 or 25,000</li><li>Handed over in person at the cellar; for more than 10 vouchers we also deliver</li><li>Valid for <span id="voucher-valid-label">12 months</span> from purchase</li>'],
   ['#order-voucher-btn', 'Order a voucher'],
   ['.vf-hint', '↻ Tap to flip it over'],
   ['#rendezveny .eyebrow', 'Company & family events'], ['#rendezveny h2', 'Groups & events'],
@@ -5839,7 +5869,7 @@ const LEGAL_EN = {
   adatvedelem: `<div class="eyebrow">Legal</div><h2>Privacy Notice — English summary</h2><div class="legal-doc">
     <p class="legal-notice-box">This is an English summary for convenience. The legally binding version is the Hungarian “Adatkezelési tájékoztató”. <a href="#" data-legal-hu="adatvedelem">Show the Hungarian text</a></p>
     <h3>Controller</h3><p>Gallai Adrián Márk E.V. (7020 Dunaföldvár, Mély út 10., Hungary) · vialtumwines@gmail.com · +36 30 971 8911</p>
-    <h3>What we process and why</h3><p>Name, phone and email to handle your booking and keep in touch; billing address and (optional) tax number for invoicing; number of guests, chosen tasting/package, extras and time to organise the service; photos/recordings at events for marketing, based on consent. Also: service emails (booking confirmation, payment details, a reminder the day before and a thank-you/review request the day after); gift voucher orders (buyer’s name, email, phone, billing address; recipient’s name and personal message); waitlist and “notify me of a new date” sign-ups; enquiries (name, optional company, email, phone, date, group size, message); newsletter (email address); reviews (name or anonymous, rating and text); the daily wine quiz (nickname, email, score, answer time and date).</p>
+    <h3>What we process and why</h3><p>Name, phone and email to handle your booking and keep in touch; billing address and (optional) tax number for invoicing; number of guests, chosen tasting/package, extras and time to organise the service; photos/recordings at events for marketing, based on consent. Also: service emails (booking confirmation, payment details, a reminder the day before and a thank-you/review request the day after); gift voucher orders (buyer’s name, email, phone, billing address; recipient’s name); waitlist and “notify me of a new date” sign-ups; enquiries (name, optional company, email, phone, date, group size, message); newsletter (email address); reviews (name or anonymous, rating and text); the daily wine quiz (nickname, email, score, answer time and date); the “Which tasting suits me?” quiz (only the answers chosen and the tastings recommended, anonymously and without any personal data, to shape our programme).</p>
     <h3>Legal bases (GDPR)</h3><p>Art. 6(1)(b) performance of contract for bookings, vouchers, service emails and enquiries; Art. 6(1)(a) consent for marketing photos/recordings, the newsletter, waitlist sign-ups and publishing reviews (withdrawable at any time — every newsletter has a personal unsubscribe link); Art. 6(1)(f) legitimate interest for admin security logging and the post-tasting thank-you email (you can object by replying); Art. 6(1)(c) legal obligation for keeping billing records.</p>
     <h3>Processors</h3><p>Booking data is stored in Google Sheets via Google Apps Script (Google LLC); the website is hosted by Cloudflare, Inc. Emails are sent via Gmail and website images, videos and weekly backups are stored on Google Drive. Cloudflare Web Analytics measures visits in aggregate without cookies. Embedded YouTube (privacy-enhanced mode), Vimeo, Instagram, TikTok and Google Maps content and Google Fonts connect your browser to those providers, which may set their own cookies. Providers may transfer data to the USA under their own frameworks (e.g. the EU–US Data Privacy Framework).</p>
     <h3>Retention</h3><p>Booking data is kept for 5 years from the booking; billing data for 8 years where an invoice was issued (Hungarian accounting law); otherwise until you ask for deletion. Newsletter: until you unsubscribe. Waitlist/interest: up to 1 year after the tasting. Enquiries without a contract: 1 year. Vouchers: 5 years after expiry. Reviews: until withdrawn. Quiz results: deleted after 12 weeks. Backups: the last 12 weekly copies.</p>
@@ -6727,10 +6757,9 @@ function eventQuizTags(ev){
   const text = ' ' + (ev.title + ' ' + (ev.description || '')).toLowerCase() + ' ';
   return Object.keys(QUIZ_TAG_WORDS).filter(t => QUIZ_TAG_WORDS[t].some(w => text.includes(w)));
 }
-function openQuizModal(){
-  const answers = {};
-  // [érték, ikon, felirat, alcím, {címke: súly}]
-  const qs = [
+// [érték, ikon, felirat, alcím, {címke: súly}]
+function matchQuestions(){
+  return [
     { key:'who', q: L('Kivel jönnél?', 'Who would you come with?'), opts: [
       ['pair','💑', L('A párommal','With my partner'), '', {gastro:1, premium:1, sparkling:1}],
       ['friends','🥂', L('Barátokkal','With friends'), '', {fun:2}],
@@ -6781,6 +6810,10 @@ function openQuizModal(){
       ['spring','🌷', L('Tavasszal','In spring'), L('márciustól','from March'), {}],
       ['any','📅', L('Mindegy','Any time'), '', {}]] }
   ];
+}
+function openQuizModal(){
+  const answers = {};
+  const qs = matchQuestions();
   const modal = document.getElementById('modal-content');
   modal.style.maxWidth = '560px';
   const step = (i) => {
@@ -6831,6 +6864,8 @@ function openQuizModal(){
       .slice(0, 3);
     const teamish = answers.who === 'team';
     const pkg = teamish ? pickPackage() : null;
+    // Névtelen statisztika: csak a válaszkódok és az ajánlott 3 est címe (név/email nem)
+    try{ adminApiCall('match-log', { answers: Object.assign({}, answers), lang: LANG, top: ranked.map(r => r.ev.title) }).catch(() => {}); }catch(e){}
     const why = (r) => r.reasons.length
       ? `<p class="quiz-why">${L('Mert neked való: ', 'Why it suits you: ')}${r.reasons.map(t => QUIZ_TAG_REASON[t][LANG === 'en' ? 1 : 0]).join(', ')}</p>` : '';
     modal.innerHTML = `
@@ -7203,6 +7238,28 @@ async function loadQuizAdminData(){
 }
 async function saveQuizSettings(){ try{ return await sheetsStorage.set('kostolo-kviz-beallitasok', JSON.stringify(QUIZ_SETTINGS)); }catch(e){ return false; } }
 async function saveQuizCustom(){ try{ return await sheetsStorage.set('kostolo-kviz-sajat-kerdesek', JSON.stringify(QUIZ_CUSTOM)); }catch(e){ return false; } }
+async function renderMatchStats(){
+  const host = document.getElementById('match-stats');
+  if(!host) return;
+  let data = null;
+  try{ data = await adminApiCall('match-stats', { password: ADMIN_SESSION.password }); }catch(e){ data = null; }
+  if(!document.getElementById('match-stats')) return;
+  if(!data || !data.ok){
+    host.innerHTML = `<div class="error-box" style="display:block;">Az adatok nem tölthetők be. Ellenőrizd, hogy az Apps Script új verziója (Telepítés → Új verzió) élesítve van-e.</div>`;
+    return;
+  }
+  if(!data.total){ host.innerHTML = '<p style="color:var(--cream-dim);">Még senki nem töltötte ki a kvízt.</p>'; return; }
+  const qs = matchQuestions();
+  const bar = (label, n, tot) => { const pct = Math.round(n / tot * 100); return `<div class="ms-row"><div class="ms-lab">${escHtml(label)}</div><div class="ms-bar"><i style="width:${pct}%"></i></div><div class="ms-val">${pct}% <small>(${n})</small></div></div>`; };
+  const topList = Object.entries(data.top || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  host.innerHTML = `
+    <p><b>${data.total}</b> kitöltés összesen · ebből <b>${data.last30}</b> az elmúlt 30 napban</p>
+    <div class="ms-grid">
+      ${qs.map(q => { const c = (data.counts || {})[q.key] || {}; const tot = Object.values(c).reduce((x, y) => x + y, 0) || 1;
+        return `<div class="ms-card"><h4>${escHtml(q.q)}</h4>${q.opts.map(o => bar(o[2], c[o[0]] || 0, tot)).join('')}</div>`; }).join('')}
+      <div class="ms-card"><h4>Legtöbbször ajánlott borvacsorák</h4>${topList.map(([t, n]) => bar(t, n, data.total)).join('') || '<p>–</p>'}</div>
+    </div>`;
+}
 async function renderQuizAdmin(){
   const host = document.getElementById('quiz-admin');
   if(!host) return;
@@ -7231,7 +7288,7 @@ async function renderQuizAdmin(){
     <label for="qa-week">Hét</label>
     <select id="qa-week">${data.weeks.map(w => `<option value="${w}" ${w === data.week ? 'selected' : ''}>${w} (${quizRangeText(quizWeekRange(quizAddDays(w.slice(0, 4) + '-01-04', (Number(w.slice(6)) - 1) * 7)))})</option>`).join('')}</select>
     ${data.board.length ? `<div class="table-scroll"><table><thead><tr><th>#</th><th>Becenév</th><th>Email</th><th>Pont</th><th>Napok</th><th>Össz. idő</th><th></th></tr></thead><tbody>
-      ${data.board.map((p, i) => `<tr style="${p.banned ? 'opacity:.5;' : ''}"><td>${i + 1}.</td><td>${escHtml(p.nick)}</td><td>${escHtml(p.email)}</td><td>${p.points}</td><td>${p.days}</td><td>${fmtS(p.secs)}</td><td><button class="btn ghost" data-ban="${escHtml(p.email)}">${p.banned ? 'Visszaenged' : 'Kizár'}</button></td></tr>`).join('')}
+      ${data.board.map((p, i) => `<tr style="${p.banned ? 'opacity:.5;' : ''}"><td>${i + 1}.</td><td>${escHtml(p.nick)}</td><td>${escHtml(p.email)}</td><td>${p.points}</td><td>${p.days}</td><td>${fmtS(p.secs)}</td><td><button class="btn ghost" data-ban="${escHtml(p.email)}">${p.banned ? 'Visszaenged' : 'Kizár'}</button> <button class="btn ghost" data-qdel="${escHtml(p.email)}" data-nick="${escHtml(p.nick)}">Pontok törlése</button></td></tr>`).join('')}
     </tbody></table></div>` : '<div class="empty-note">Ezen a héten még senki nem játszott.</div>'}
 
     <h3 style="margin-top:30px;">Korábbi nyertesek</h3>
@@ -7267,6 +7324,14 @@ async function renderQuizAdmin(){
     const list = (QUIZ_SETTINGS.banned || []).map(x => String(x).toLowerCase());
     QUIZ_SETTINGS.banned = list.includes(em) ? list.filter(x => x !== em) : list.concat([em]);
     showSaveToast(await saveQuizSettings());
+    renderQuizAdmin(); QUIZ_INFO = null; loadQuizBoard();
+  });
+  host.querySelectorAll('[data-qdel]').forEach(b => b.onclick = async () => {
+    if(!confirm(`Biztosan törlöd „${b.dataset.nick}” (${b.dataset.qdel}) összes kvízeredményét? Ez nem vonható vissza.`)) return;
+    b.disabled = true;
+    let r = null;
+    try{ r = await adminApiCall('quiz-delete', { password: ADMIN_SESSION.password, email: b.dataset.qdel }); }catch(e){ r = null; }
+    showSaveToast(!!(r && r.ok), r && r.ok ? `Törölve: ${r.deleted} eredmény ✓` : '', r && r.ok ? '' : 'A törlés nem sikerült (frissítve van az Apps Script?)');
     renderQuizAdmin(); QUIZ_INFO = null; loadQuizBoard();
   });
   host.querySelectorAll('[data-del-q]').forEach(b => b.onclick = async () => {
