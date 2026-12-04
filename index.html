@@ -1600,7 +1600,7 @@
       <p>Lepd meg szeretteidet egy borvacsorával! Az utalvány a vele azonos árú borvacsoránkra váltható be, drágább estre pedig ráfizetéssel.</p>
       <ul>
         <li>15 000, 20 000 vagy 25 000 Ft értékben</li>
-        <li>Személyesen adjuk át a pincében; 10 darab felett házhoz is szállítjuk</li>
+        <li>Személyesen adjuk át a pincében; 10 darabtól házhoz is szállítjuk</li>
         <li>A vásárlástól számított <span id="voucher-valid-label">12 hónapig</span> érvényes</li>
       </ul>
       <div id="xmas-offer" style="margin:0 0 16px;padding:14px 18px;border:1px solid currentColor;border-radius:12px;">
@@ -1718,12 +1718,20 @@
 
     <h3>6/A. Ajándékutalvány</h3>
     <ul>
-      <li><strong>Rendelés és fizetés:</strong> az utalvány a weboldalon rendelhető, 15 000, 20 000 vagy 25 000 Ft értékben. A fizetés banki átutalással történik; az utalványt a Szolgáltató a vételár beérkezése után személyesen adja át a pincében. 10 darabot meghaladó rendelés esetén a Szolgáltató — előzetes egyeztetés alapján — házhoz is szállítja.</li>
+      <li><strong>Rendelés és fizetés:</strong> az utalvány a weboldalon rendelhető, 15 000, 20 000 vagy 25 000 Ft értékben. A fizetés banki átutalással történik; az utalványt a Szolgáltató a vételár beérkezése után személyesen adja át a pincében. legalább 10 darabos rendelés esetén a Szolgáltató — előzetes egyeztetés alapján — házhoz is szállítja.</li>
       <li><strong>Érvényesség:</strong> az utalvány a megrendelésétől számított <strong>12 hónapig</strong> érvényes; a lejárat dátuma az utalványon szerepel. Lejárt utalvány nem váltható be, és az ára nem jár vissza.</li>
       <li><strong>Beváltás:</strong> az utalvány egy fő részvételére szól, és a Szolgáltató meghirdetett borvacsoráira váltható be, a szabad helyek függvényében; egyéni csomagokra és rendezvényekre nem használható fel. Az utalvány a vele azonos árú borvacsorára váltható be; drágább borvacsora esetén a Vendég a különbözet megfizetésével használhatja fel. Beváltáskor a Vendég a foglalási űrlap „Ajándékutalvány kódja” mezőjében adja meg az utalvány kódját.</li>
       <li><strong>Készpénzre nem váltható</strong>, és a beváltását követően a foglalásra a 6. pont lemondási szabályai vonatkoznak.</li>
       <li><strong>Elállás:</strong> a fogyasztónak minősülő megrendelő az utalvány kifizetésétől számított 14 napon belül, indoklás nélkül elállhat a vásárlástól, ha az utalványt addig nem váltotta be; ilyenkor a Szolgáltató a vételárat 14 napon belül, átutalással visszatéríti.</li>
       <li><strong>Elvesztés:</strong> az utalvány bemutatóra szól. Elveszett utalvány helyett a Szolgáltató — ha a megrendelő személye és az utalvány kódja azonosítható — díjmentesen új példányt állít ki, a régi kód érvénytelenítésével.</li>
+    </ul>
+
+    <h3>6/B. Karácsonyi ajándékakció</h3>
+    <ul>
+      <li><strong>Időtartam:</strong> az akció a 2026. december 22-ig leadott utalványrendelésekre érvényes.</li>
+      <li><strong>5–9 utalvány</strong> egy megrendelésben történő vásárlása esetén minden utalvány mellé egy palack Vialtum bort adunk ajándékba.</li>
+      <li><strong>Legalább 10 utalvány</strong> egy megrendelésben történő vásárlása esetén minden utalvány mellé egy palack Vialtum bort, ingyenes házhozszállítást és 1 páros (2 főre szóló) belépőjegyet adunk ajándékba a 2027. március 19-i Vialtum kóstolóra.</li>
+      <li>Az ajándékok készpénzre nem válthatók. Elállás esetén az akció keretében kapott ajándékok is visszajárnak.</li>
     </ul>
 
     <h3>7. Részvételi feltételek</h3>
@@ -3265,7 +3273,7 @@ function openVoucherModal(){
     <label>${L('Kinek szól? (rákerül az utalványra)','Who is it for? (printed on the voucher)')}</label>
     <input type="text" id="vc-recipient" placeholder="${L('pl. Kovács Péter','e.g. Peter Smith')}">
     <label>${L('Átvétel','Collection')}</label>
-    <div class="sub" style="margin:4px 0 0;">${L('Az utalványt személyesen adjuk át a pincében. 10 darab feletti rendelésnél házhoz is szállítjuk – ehhez írj nekünk a vialtumwines@gmail.com címre.','We hand the voucher over in person at the cellar. For orders of more than 10 vouchers we can also deliver them to your door – just email us at vialtumwines@gmail.com.')}</div>
+    <div class="sub" style="margin:4px 0 0;">${L('Az utalványt személyesen adjuk át a pincében. 10 darabos rendeléstől házhoz is szállítjuk – ehhez írj nekünk a vialtumwines@gmail.com címre.','We hand the voucher over in person at the cellar. For orders of 10 or more vouchers we can also deliver them to your door – just email us at vialtumwines@gmail.com.')}</div>
     <label>${L('A te neved / cégnév','Your name / company')}</label>
     <input type="text" id="vc-nev" placeholder="${L('Kovács Anna','Anna Smith')}">
     <label>Email</label>
@@ -5818,7 +5826,7 @@ const STATIC_EN = [
   ['.vc-title', 'Gift <em>voucher</em>'], ['.vc-bottom', '<span>An evening in the cellar</span><span class="vc-amount">HUF 15,000 – 25,000</span>'],
   ['.voucher-text > p', 'Surprise someone with a wine dinner! The voucher can be redeemed for a wine dinner of the same price, or for a pricier one by paying the difference.'],
   ['#xmas-offer', '<p><strong>🎁 Christmas gift – until 22 December</strong></p><p><strong>From 5 vouchers:</strong> a free bottle of Vialtum wine with every voucher.</p><p><strong>From 10 vouchers:</strong> a bottle with every voucher, free home delivery and 1 free ticket for two to the Vialtum tasting on 19 March.</p>'],
-  ['.voucher-text ul', '<li>Worth HUF 15,000, 20,000 or 25,000</li><li>Handed over in person at the cellar; for more than 10 vouchers we also deliver</li><li>Valid for <span id="voucher-valid-label">12 months</span> from purchase</li>'],
+  ['.voucher-text ul', '<li>Worth HUF 15,000, 20,000 or 25,000</li><li>Handed over in person at the cellar; for 10 or more vouchers we also deliver</li><li>Valid for <span id="voucher-valid-label">12 months</span> from purchase</li>'],
   ['#order-voucher-btn', 'Order a voucher'],
   ['.vf-hint', '↻ Tap to flip it over'],
   ['#rendezveny .eyebrow', 'Company & family events'], ['#rendezveny h2', 'Groups & events'],
@@ -5857,8 +5865,8 @@ const LEGAL_EN = {
     <h3>Bookings</h3><p>You book on this website by giving your name, phone, email, billing address (and optionally a tax number), the number of guests and any extras. A booking becomes final when we confirm it; until then we may allocate places freely.</p>
     <h3>Prices and payment</h3><p>Prices shown are gross prices, calculated from the number of guests and the extras chosen. Payment is by bank transfer after we confirm your booking; we send the payment details by email within 48 hours of confirmation.</p>
     <h3>Changes and cancellation</h3><p>You can cancel free of charge at least 14 days before the tasting. For later cancellations the fee is not refunded, but it can be used for another booking within 90 days of cancelling. If we have to cancel or move a tasting for reasons beyond our control (e.g. weather, technical failure), we will tell you immediately and offer free cancellation or rebooking.</p>
-    <h3>Gift vouchers</h3><p>Vouchers are ordered on this website for HUF 15,000, 20,000 or 25,000 and paid by bank transfer; after payment we hand them over in person at the cellar (for orders of more than 10 vouchers we can also deliver them by arrangement). A voucher is valid for <strong>12 months</strong> from purchase and covers one person and can be redeemed for one of our scheduled wine dinners of the same price, subject to availability (not for private packages or events) — enter the voucher code in the booking form. For a pricier wine dinner you can pay the difference. Vouchers cannot be exchanged for cash and expired vouchers are not refunded. Consumers may withdraw from the purchase within 14 days of payment if the voucher has not been redeemed. Lost vouchers can be reissued free of charge if the buyer and the code can be identified.</p>
-    <h3>Participation</h3><p>Only adults aged 18 or over may take part, as alcoholic drinks are served. We may refuse service if age is in doubt and cannot be proven, or if a guest’s behaviour (e.g. visible intoxication) endangers the event. Please do not drive after the tasting.</p>
+    <h3>Gift vouchers</h3><p>Vouchers are ordered on this website for HUF 15,000, 20,000 or 25,000 and paid by bank transfer; after payment we hand them over in person at the cellar (for orders of 10 or more vouchers we can also deliver them by arrangement). A voucher is valid for <strong>12 months</strong> from purchase and covers one person and can be redeemed for one of our scheduled wine dinners of the same price, subject to availability (not for private packages or events) — enter the voucher code in the booking form. For a pricier wine dinner you can pay the difference. Vouchers cannot be exchanged for cash and expired vouchers are not refunded. Consumers may withdraw from the purchase within 14 days of payment if the voucher has not been redeemed. Lost vouchers can be reissued free of charge if the buyer and the code can be identified.</p>
+    <h3>Christmas gift offer</h3><p>Valid for voucher orders placed by 22 December 2026. With 5–9 vouchers in one order: a free bottle of Vialtum wine with every voucher. With 10 or more in one order: a bottle with every voucher, free home delivery and 1 free ticket for two to the Vialtum tasting on 19 March 2027. Gifts cannot be exchanged for cash and must be returned if the purchase is cancelled.</p><h3>Participation</h3><p>Only adults aged 18 or over may take part, as alcoholic drinks are served. We may refuse service if age is in doubt and cannot be proven, or if a guest’s behaviour (e.g. visible intoxication) endangers the event. Please do not drive after the tasting.</p>
     <h3>Photos and recordings</h3><p>We may take photos and recordings at events and use them for marketing. Tell us on site if you do not wish to appear recognisably.</p>
     <h3>Liability</h3><p>We organise tastings with due care but are not liable for damage resulting from a guest’s own behaviour, health or alcohol consumption. Liability for intentional or grossly negligent damage cannot be limited.</p>
     <h3>Complaints</h3><p>Please contact us first at vialtumwines@gmail.com. You may also turn to the conciliation body competent for your place of residence (for our seat: Tolna County Conciliation Board, 7100 Szekszárd, Arany János utca 23–25.), the EU online dispute resolution platform, or the consumer protection authority. Hungarian law applies.</p>
