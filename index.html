@@ -1603,6 +1603,12 @@
         <li>Személyesen adjuk át a pincében; 10 darab felett házhoz is szállítjuk</li>
         <li>A vásárlástól számított <span id="voucher-valid-label">12 hónapig</span> érvényes</li>
       </ul>
+      <div id="xmas-offer" style="margin:0 0 16px;padding:14px 18px;border:1px solid currentColor;border-radius:12px;">
+        <p><strong>🎁 Karácsonyi ajándék – december 22-ig</strong></p>
+        <p><strong>5 utalványtól:</strong> minden utalvány mellé ajándékba egy palack Vialtum bor.</p>
+        <p><strong>10 utalványtól:</strong> minden utalvány mellé egy palack Vialtum bor, ingyenes házhozszállítás és ajándékba 1 páros belépőjegy a március 19-i Vialtum kóstolóra.</p>
+      </div>
+      <script>if(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'}) > '2026-12-22') document.getElementById('xmas-offer').remove();</script>
       <button class="btn" id="order-voucher-btn">Utalványt rendelek</button>
     </div>
   </div>
@@ -5811,6 +5817,7 @@ const STATIC_EN = [
   ['#utalvany .eyebrow', 'Give an experience'], ['#utalvany h2', 'Gift vouchers'],
   ['.vc-title', 'Gift <em>voucher</em>'], ['.vc-bottom', '<span>An evening in the cellar</span><span class="vc-amount">HUF 15,000 – 25,000</span>'],
   ['.voucher-text > p', 'Surprise someone with a wine dinner! The voucher can be redeemed for a wine dinner of the same price, or for a pricier one by paying the difference.'],
+  ['#xmas-offer', '<p><strong>🎁 Christmas gift – until 22 December</strong></p><p><strong>From 5 vouchers:</strong> a free bottle of Vialtum wine with every voucher.</p><p><strong>From 10 vouchers:</strong> a bottle with every voucher, free home delivery and 1 free ticket for two to the Vialtum tasting on 19 March.</p>'],
   ['.voucher-text ul', '<li>Worth HUF 15,000, 20,000 or 25,000</li><li>Handed over in person at the cellar; for more than 10 vouchers we also deliver</li><li>Valid for <span id="voucher-valid-label">12 months</span> from purchase</li>'],
   ['#order-voucher-btn', 'Order a voucher'],
   ['.vf-hint', '↻ Tap to flip it over'],
